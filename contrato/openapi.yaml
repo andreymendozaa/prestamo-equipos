@@ -354,6 +354,7 @@ paths:
                     devueltoEn: null
                     estadoEquipo: null
                     cruce: null
+                    impedimento: null
                     creadoEn: '2027-01-03T15:00:00Z'
                 vencidos:
                   - *ejemploAprobado
@@ -414,6 +415,7 @@ paths:
                 devueltoEn: null
                 estadoEquipo: null
                 cruce: null
+                impedimento: null
                 creadoEn: '2027-01-12T15:00:00Z'
         '400': { $ref: '#/components/responses/Validacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -459,6 +461,7 @@ paths:
                 devueltoEn: null
                 estadoEquipo: null
                 cruce: null
+                impedimento: null
                 creadoEn: '2027-01-08T15:00:00Z'
         '400': { $ref: '#/components/responses/Validacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -500,6 +503,7 @@ paths:
                 devueltoEn: '2027-01-12T16:30:00Z'
                 estadoEquipo: BUENO
                 cruce: null
+                impedimento: null
                 creadoEn: '2027-01-03T15:00:00Z'
         '400': { $ref: '#/components/responses/Validacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -558,7 +562,7 @@ paths:
     put:
       tags: [Administración]
       operationId: editarEquipo
-      summary: Cambia nombre y categoría (HU-006)
+      summary: Cambia código, nombre y categoría (HU-006)
       requestBody:
         required: true
         content:
@@ -855,7 +859,7 @@ components:
         creadoEn: { type: string, format: date-time }
     PrestamoAdmin:
       type: object
-      required: [id, estudiante, equipo, fechaInicio, fechaDevolucion, estado, vencido, motivoRechazo, devueltoEn, estadoEquipo, cruce, creadoEn]
+      required: [id, estudiante, equipo, fechaInicio, fechaDevolucion, estado, vencido, motivoRechazo, devueltoEn, estadoEquipo, cruce, impedimento, creadoEn]
       properties:
         id: { type: integer }
         estudiante: { $ref: '#/components/schemas/Referencia' }
@@ -875,6 +879,11 @@ components:
           description: Solo en PENDIENTE. Primer préstamo aprobado sin devolver del mismo equipo que comparte días o que está vencido; null si no hay. Es un aviso; la regla se valida al aprobar.
           oneOf:
             - { $ref: '#/components/schemas/RangoFechas' }
+            - { type: 'null' }
+        impedimento:
+          description: Solo en APROBADO no vencido. El equipo no se puede entregar porque otro préstamo suyo está vencido sin devolver (EQUIPO_SIN_DEVOLVER) o porque volvió con daños (EQUIPO_CON_DANOS); null si no hay. Es un aviso para el encargado, no cambia las reglas.
+          oneOf:
+            - { type: string, enum: [EQUIPO_SIN_DEVOLVER, EQUIPO_CON_DANOS] }
             - { type: 'null' }
         creadoEn: { type: string, format: date-time }
     Tablero:

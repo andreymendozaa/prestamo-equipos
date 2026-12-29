@@ -139,7 +139,7 @@ Foco en todos: contorno de 3 px `--azul` con separación de 2 px; `--cinta` sobr
 | Botón secundario | Blanco, borde `--borde` | Fondo `--fondo`, borde tinta | Igual al principal | Destructivo: texto y borde `--vencido` |
 | Campo | Etiqueta visible arriba, borde 1.5 px, 46 px | Borde tinta | `--desh-fondo` | Borde de 2 px `--vencido` y mensaje debajo, enlazado con `aria-describedby` |
 | Selector | Igual al campo, `select` nativo | Borde tinta | Igual al campo | Igual al campo |
-| Fecha | Campo nativo y calendario de 14 días | Borde tinta | Días pasados en gris; ocupados con rayas y la palabra "Ocupado" | "El préstamo dura máximo 7 días. Elige hasta el 22 de octubre." |
+| Fecha | Campo nativo y calendario de 14 días | Borde tinta | Días pasados en gris y bloqueados. Ocupados con rayas y la palabra "Ocupado": se pueden elegir, con aviso (S-03, T-02) | "El préstamo dura máximo 7 días. Elige hasta el 22 de octubre." |
 | Tabla | Cabecera de 14 px, divisor `--linea`, filas de 56 px | Fila `#F4F7F8` | Fila desactivada con etiqueta, no solo atenuada | Cargando: filas grises; vacío: mensaje dentro de la tabla |
 | Etiqueta de estado | Icono y palabra, 24 px de alto | No aplica | No aplica | No recibe foco: no es un botón |
 | Línea de tiempo | 14 días, columna de hoy en `--cinta-suave` | Sin efecto | Equipo dañado: pista vacía | Cruce: segundo carril. Texto equivalente en `aria-label` |

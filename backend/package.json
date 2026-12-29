@@ -11,6 +11,7 @@
     "dev": "node scripts/con-base.ts prestamos node --watch src/servidor.ts",
     "test": "node scripts/con-base.ts prestamos_pruebas vitest run",
     "test:dominio": "vitest run pruebas/dominio",
+    "carga": "node scripts/con-base.ts prestamos_pruebas node scripts/carga.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
