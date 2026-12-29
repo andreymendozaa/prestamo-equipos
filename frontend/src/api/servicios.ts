@@ -5,7 +5,7 @@ import type {
 } from './tipos.ts'
 
 export const iniciarSesion = (cuerpo: Credenciales) => pedir<Sesion>('/sesion', { metodo: 'POST', cuerpo })
-export const consultarSesion = (senal?: AbortSignal) => pedir<Sesion>('/sesion', { senal })
+export const consultarSesion = (senal?: AbortSignal) => pedir<Sesion | undefined>('/sesion', { senal })
 export const cerrarSesion = () => pedir<void>('/sesion', { metodo: 'DELETE' })
 
 export const listarCategorias = (senal?: AbortSignal) => pedir<Categoria[]>('/categorias', { senal })

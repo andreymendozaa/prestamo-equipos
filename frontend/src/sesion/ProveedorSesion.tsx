@@ -22,7 +22,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   useEffect(() => {
     const control = new AbortController()
     consultarSesion(control.signal).then(
-      (s) => { if (!control.signal.aborted) aplicar(s) },
+      (s) => { if (!control.signal.aborted) aplicar(s ?? null) },
       (e: unknown) => {
         if (control.signal.aborted) return
         const error = aErrorApi(e)
@@ -35,13 +35,13 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     escucharSesion({
-      // Antes de entrar, el 401 de GET /sesion es normal y no cuenta como sesión vencida.
+      // Si nadie había entrado, un 401 no cuenta como sesión vencida.
       sesionPerdida: () => {
         guardarCsrf('')
         setEstado((e) => (e.fase === 'lista' && e.sesion ? { fase: 'lista', sesion: null, vencida: true } : e))
       },
       // Otra pestaña abrió otra sesión: se toma la vigente, con su token.
-      csrfInvalido: () => { consultarSesion().then((s) => aplicar(s), () => {}) },
+      csrfInvalido: () => { consultarSesion().then((s) => aplicar(s ?? null, !s), () => {}) },
     })
     return () => escucharSesion(null)
   }, [aplicar])

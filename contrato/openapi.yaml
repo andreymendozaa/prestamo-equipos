@@ -129,7 +129,8 @@ paths:
       tags: [Sesión]
       operationId: consultarSesion
       summary: Devuelve la sesión vigente, el token CSRF y las reglas que muestra la interfaz
-      description: La interfaz la llama al cargar. `reglas` es informativo; quien valida es el backend.
+      description: La interfaz la llama al cargar. Sin cookie responde 204; con una cookie vencida o desconocida, 401. `reglas` es informativo; quien valida es el backend.
+      security: []
       responses:
         '200':
           description: Sesión vigente
@@ -137,6 +138,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Sesion' }
               example: *ejemploSesion
+        '204': { description: Nadie ha iniciado sesión en este navegador }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
     delete:

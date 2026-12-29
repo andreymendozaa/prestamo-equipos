@@ -12,7 +12,7 @@ describe('CA-03: permisos de todas las rutas registradas', () => {
   it('la tabla incluye las rutas del recorrido', () => {
     const rutas = e.app.rutasApi.filter((r) => r.metodo !== 'HEAD').map((r) => `${r.metodo} ${r.url.replace('/api', '')} ${r.perfil}`)
     expect(rutas).toEqual(expect.arrayContaining([
-      'GET /salud PUBLICA', 'POST /sesion PUBLICA', 'GET /sesion CUALQUIER_PERFIL', 'DELETE /sesion CUALQUIER_PERFIL', 'GET /categorias CUALQUIER_PERFIL',
+      'GET /salud PUBLICA', 'POST /sesion PUBLICA', 'GET /sesion PUBLICA', 'DELETE /sesion CUALQUIER_PERFIL', 'GET /categorias CUALQUIER_PERFIL',
       'GET /equipos ESTUDIANTE', 'GET /equipos/:id ESTUDIANTE', 'GET /prestamos ESTUDIANTE', 'GET /prestamos/:id ESTUDIANTE', 'POST /prestamos ESTUDIANTE',
       'GET /admin/prestamos ENCARGADO', 'POST /admin/prestamos/:id/aprobar ENCARGADO', 'POST /admin/prestamos/:id/rechazar ENCARGADO',
       'POST /admin/prestamos/:id/devolver ENCARGADO', 'GET /admin/tablero ENCARGADO', 'GET /admin/equipos ENCARGADO', 'POST /admin/equipos ENCARGADO',

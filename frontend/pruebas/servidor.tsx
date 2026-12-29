@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { App } from '../src/App.tsx'
-import { categorias, noAutenticado, sesion } from './ejemplos.ts'
+import { categorias, sesion } from './ejemplos.ts'
 import type { Rol } from '../src/api/tipos.ts'
 
 export interface Llamada { metodo: string; ruta: string; cuerpo: unknown; encabezados: Record<string, string>; opciones: RequestInit }
@@ -29,7 +29,7 @@ export function simular(rutas: Rutas) {
 }
 
 export function abrir(ruta: string, rol: Rol | null, rutas: Rutas = {}) {
-  const servidor = simular({ 'GET /sesion': rol ? [200, sesion(rol)] : [401, noAutenticado], 'GET /categorias': [200, categorias], 'GET /prestamos': [200, []], ...rutas })
+  const servidor = simular({ 'GET /sesion': rol ? [200, sesion(rol)] : [204], 'GET /categorias': [200, categorias], 'GET /prestamos': [200, []], ...rutas })
   render(<MemoryRouter initialEntries={[ruta]}><App /></MemoryRouter>)
   return servidor
 }

@@ -65,6 +65,13 @@ describe('HU-001: inicio de sesión', () => {
     expect(r.json().codigo).toBe('NO_AUTENTICADO')
   })
 
+  it('GET /sesion: 204 sin cookie y 401 con una cookie inventada', async () => {
+    const sinCookie = await e.pedir('GET', '/sesion')
+    expect([sinCookie.statusCode, sinCookie.body]).toEqual([204, ''])
+    const inventada = await e.app.inject({ url: '/api/sesion', cookies: { sesion: 'inventada' } })
+    expect([inventada.statusCode, inventada.json().codigo]).toEqual([401, 'NO_AUTENTICADO'])
+  })
+
   it('una sesión cerrada deja de servir y borra la cookie', async () => {
     const p = await e.persona('ESTUDIANTE')
     const r = await e.pedir('DELETE', '/sesion', p)
