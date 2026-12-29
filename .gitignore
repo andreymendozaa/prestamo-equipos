@@ -1,0 +1,35 @@
+# Secretos y datos locales
+.env
+.env.*
+!.env.example
+.agente-dev/
+*.pem
+*.key
+*.p12
+client_secret*.json
+
+# Requisitos originales: solo se versiona la copia saneada de docs/requisitos/
+*.docx
+*.xlsx
+*.pptx
+/*.pdf
+/*.zip
+
+# Generados
+node_modules/
+dist/
+target/
+build/
+coverage/
+bin/
+obj/
+.next/
+.nuxt/
+.svelte-kit/
+.venv/
+__pycache__/
+vendor/
+*.log
+.idea/
+.vscode/
+.DS_Store

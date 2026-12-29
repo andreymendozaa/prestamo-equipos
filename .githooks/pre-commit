@@ -1,0 +1,33 @@
+#!/usr/bin/env sh
+# 1) Bloquea secretos y archivos .env  2) Ejecuta scripts/verificar.sh si existe.
+set -eu
+
+archivos=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$archivos" ] && exit 0
+
+if printf '%s\n' "$archivos" | grep -E '(^|/)\.env(\.[A-Za-z0-9_-]+)?$' | grep -Ev '\.env\.(example|sample|template)$'; then
+  echo 'BLOQUEADO: hay un archivo .env en el commit.'
+  exit 1
+fi
+
+alta='-----BEGIN [A-Z ]*PRIVATE KEY-----|(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[A-Za-z0-9_-]{20}|xox[abprs]-[A-Za-z0-9-]{10}|[sr]k_live_[A-Za-z0-9]{16}|sk-(ant-|proj-)?[A-Za-z0-9_-]{20}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}'
+asignado='^[[:space:]]*(export[[:space:]]+)?[A-Z][A-Z0-9_]*(PASSWORD|SECRET|TOKEN|API_KEY)[A-Z0-9_]*[[:space:]]*[:=][[:space:]]*[^[:space:]$<{_]'
+
+fallo=0
+lista=$(mktemp)
+trap 'rm -f "$lista"' EXIT
+printf '%s\n' "$archivos" > "$lista"
+while IFS= read -r f; do
+  if git show ":$f" 2>/dev/null | grep -IEq -e "$alta"; then
+    echo "BLOQUEADO: posible secreto en $f"; fallo=1
+  fi
+  case "$f" in
+    *.env.example|*.yml|*.yaml|*.properties)
+      if git show ":$f" | grep -Eq -e "$asignado"; then
+        echo "BLOQUEADO: valor de credencial escrito en $f (usa __GENERAR__ o \${VARIABLE})"; fallo=1
+      fi ;;
+  esac
+done < "$lista"
+[ "$fallo" -eq 0 ] || exit 1
+
+if [ -f scripts/verificar.sh ]; then sh scripts/verificar.sh; fi
