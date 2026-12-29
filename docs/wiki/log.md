@@ -3,3 +3,8 @@
 Solo se agrega al final.
 
 - 2026-12-29 · INGEST · Proyecto creado con agente-dev.
+- 2026-12-29 · INGEST · REQ-001 saneado: 36 líneas citadas, 6 alertas decididas por la persona.
+- 2026-12-29 · LEARN · Plan, contrato y diseño aprobados. RN-01 se garantiza con una exclusión de PostgreSQL.
+- 2026-12-29 · LEARN · Un corte de la base durante una transacción cerraba Node: se atiende el error del cliente reservado del pool.
+- 2026-12-29 · LEARN · `GET /sesion` sin cookie responde 204; un 401 ensuciaba la consola en cada visita.
+- 2026-12-29 · LEARN · La clave de administrador de la base solo la lee PostgreSQL.
