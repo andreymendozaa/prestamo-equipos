@@ -54,7 +54,7 @@ Con Node 24.12 o superior y Docker en marcha, ejecuta `npm install` en `backend/
 | `backend/` | `npm run dev` (puerto 3000), `npm test`, `npm run typecheck`, `npm run carga` |
 | `frontend/` | `npm run dev` (puerto 5173, envía `/api` al 3000), `npm test`, `npm run build` |
 
-`npm test` y `npm run carga` usan una base aparte (`prestamos_pruebas`) y la vacían: no los corras a la vez.
+Estos comandos levantan su propia base (proyecto de Docker `prestamo-equipos-dev`, puerto 55432), así que no tocan la aplicación en marcha. `npm test` y `npm run carga` vacían la base `prestamos_pruebas`: no los corras a la vez. Para apagarla: `docker compose -p prestamo-equipos-dev down`.
 
 ## Reglas de negocio
 

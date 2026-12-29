@@ -1,5 +1,5 @@
 # Solo para desarrollo: publica la base en este equipo.
-#   docker compose -f compose.yml -f compose.dev.yml up -d db
+#   docker compose -p prestamo-equipos-dev -f compose.yml -f compose.dev.yml up -d db
 services:
   db:
     ports:

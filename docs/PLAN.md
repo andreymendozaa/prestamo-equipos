@@ -131,7 +131,7 @@ frontend/
 | Ver la contraseña de los usuarios de prueba | `docker compose exec app cat /secretos/clave_demo` |
 | Todas las pruebas, sin Node instalado | `docker compose run --rm pruebas` |
 | Borrar datos y secretos locales | `docker compose down -v` |
-| Desarrollo: base en Docker | `docker compose -f compose.yml -f compose.dev.yml up -d db` (publica `127.0.0.1:55432`) |
+| Desarrollo: base en Docker | `docker compose -p prestamo-equipos-dev -f compose.yml -f compose.dev.yml up -d db` (publica `127.0.0.1:55432`) |
 | Desarrollo: backend y frontend | `npm run dev` en cada carpeta (Vite redirige `/api` al puerto 3000) |
 | Desarrollo: pruebas | `npm test` en cada carpeta |
 | Carga (CAP-04) | `npm run carga` en `backend/` |

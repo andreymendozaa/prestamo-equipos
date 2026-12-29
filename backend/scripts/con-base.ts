@@ -13,7 +13,8 @@ if (!base || !comando) throw new Error('Uso: con-base.ts <base> <comando> [argum
 const env: NodeJS.ProcessEnv = { ...process.env, DB_NOMBRE: base }
 if (!existsSync('/secretos/clave_app')) {
   const raiz = join(import.meta.dirname, '..', '..')
-  const compose = ['compose', '-f', 'compose.yml', '-f', 'compose.dev.yml']
+  // Proyecto aparte: así las pruebas nunca recrean la base de la demostración.
+  const compose = ['compose', '-p', 'prestamo-equipos-dev', '-f', 'compose.yml', '-f', 'compose.dev.yml']
   execFileSync('docker', [...compose, 'up', '-d', '--wait', 'db'], { cwd: raiz, stdio: ['ignore', 'ignore', 'inherit'] })
   const leer = (nombre: string) => execFileSync('docker', [...compose, 'exec', '-T', 'db', 'cat', `/secretos/${nombre}`], { cwd: raiz, encoding: 'utf8' }).trim()
   Object.assign(env, { DB_HOST: '127.0.0.1', DB_PUERTO: '55432', DB_CLAVE: leer('clave_app'), CLAVE_DEMO: leer('clave_demo') })

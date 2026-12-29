@@ -66,117 +66,117 @@ Los ID con letra (RF-01a) separan los requisitos que venían juntos en una líne
 Todo lo que el documento pide es obligatorio, por eso casi todo es P0. El documento no trae requisitos opcionales: no hay P2.
 
 ### HU-001 — Inicio de sesión y permisos por perfil
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-01a, RF-01b, RNF-02
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-01a, RF-01b, RNF-02
 Como usuario quiero entrar con mi correo y contraseña para ver solo lo que me corresponde.
 - CA-01: Dado un usuario activo, cuando ingresa correo y contraseña correctos, entonces entra a la pantalla inicial de su perfil.
 - CA-02: Dado un correo inexistente o una contraseña incorrecta, cuando intenta entrar, entonces recibe el mismo mensaje genérico (HTTP 401) y no inicia sesión.
 - CA-03: Dado un estudiante, cuando llama a una operación del encargado, entonces el backend responde 403; sin sesión responde 401.
 - CA-04: Dado cada perfil, cuando abre el menú, entonces solo aparecen sus opciones.
 - CA-05: Dada la base de datos, cuando se consulta un usuario, entonces la contraseña está como hash con sal (bcrypt, scrypt o Argon2) y ninguna respuesta de la API la incluye.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-002 — Consultar y filtrar equipos
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-02a, RF-02b
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-02a, RF-02b
 Como estudiante quiero filtrar los equipos para encontrar uno que pueda pedir.
 - CA-06: Dado un estudiante con sesión, cuando abre el catálogo, entonces ve nombre, categoría y disponibilidad de los equipos no desactivados.
 - CA-07: Dados los filtros de categoría y disponibilidad, cuando usa uno o ambos, entonces solo aparecen los equipos que cumplen todos los filtros elegidos.
 - CA-08: Dado un filtro sin coincidencias, cuando lo aplica, entonces ve un mensaje de vacío y la opción de limpiar filtros.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-003 — Solicitar un préstamo
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-03, RN-03, RN-04
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-03, RN-03, RN-04
 Como estudiante quiero pedir un equipo indicando fechas para usarlo en ese periodo. El límite de préstamos activos es 3 (CAP-01).
 - CA-09: Dado un equipo activo, cuando el estudiante envía fechas válidas, entonces se crea una solicitud en estado Pendiente a su nombre.
 - CA-10: Dado el inicio en el día D, cuando la devolución es D+6 (7 días, S-02) se acepta, y cuando es D+7 se rechaza con un mensaje que indica el máximo.
 - CA-11: Dado un estudiante con un préstamo vencido, cuando solicita otro equipo, entonces se rechaza indicando que tiene un préstamo vencido.
 - CA-12: Dada una fecha faltante, una devolución anterior al inicio o un inicio en el pasado, cuando envía el formulario, entonces no se crea la solicitud y el error aparece junto al campo.
 - CA-13: Dado un equipo desactivado o inexistente, cuando se solicita por la API, entonces se rechaza y no se crea la solicitud.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-004 — Aprobar o rechazar solicitudes
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-04a, RF-04b, RN-01
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-04a, RF-04b, RN-01
 Como encargado quiero decidir cada solicitud para que un equipo no se preste dos veces.
 - CA-14: Dada una solicitud Pendiente sin cruces, cuando el encargado la aprueba, entonces pasa a Aprobada.
 - CA-15: Dado un préstamo aprobado del mismo equipo, cuando aprueba otro que comparte al menos un día, entonces responde 409 con el motivo y la solicitud sigue Pendiente; si empieza al día siguiente, se aprueba.
 - CA-16: Dada una solicitud Pendiente, cuando la rechaza con motivo vacío o solo espacios, entonces no se guarda; con motivo pasa a Rechazada y el motivo queda guardado.
 - CA-17: Dadas dos solicitudes que se cruzan, cuando se aprueban al mismo tiempo, entonces solo una queda Aprobada.
 - CA-18: Dada una solicitud ya decidida, cuando se intenta aprobar o rechazar de nuevo, entonces responde 409 y no cambia.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-005 — Registrar la devolución
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-05a, RF-05b
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-05a, RF-05b
 Como encargado quiero registrar la devolución y el estado del equipo para saber qué volvió y cómo.
 - CA-19: Dado un préstamo aprobado (a tiempo o vencido), cuando registra la devolución con el estado del equipo, entonces pasa a Devuelto con la fecha y el estado guardados.
 - CA-20: Dado el formulario sin estado del equipo, cuando lo envía, entonces no se guarda y se indica el campo faltante.
 - CA-21: Dado un préstamo que no está aprobado o ya fue devuelto, cuando se intenta devolver, entonces responde 409 y no cambia.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-006 — Administrar equipos
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-06
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-06
 Como encargado quiero crear, editar y desactivar equipos para mantener el catálogo al día.
 - CA-22: Dado un encargado, cuando crea o edita un equipo con nombre y categoría, entonces el cambio aparece en el catálogo.
 - CA-23: Dado un campo obligatorio vacío, cuando guarda, entonces no se guarda y el error aparece junto al campo.
 - CA-24: Dado un equipo sin préstamos por devolver, cuando lo desactiva, entonces sale del catálogo del estudiante y su historial se conserva.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-007 — Tablero del encargado
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-07
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-07
 Como encargado quiero ver activos, vencidos y disponibles para saber qué atender.
 - CA-25: Dados datos de prueba conocidos, cuando abre el tablero, entonces las cantidades y listas de activos, vencidos y equipos disponibles coinciden con la base de datos.
 - CA-26: Dado un préstamo sin devolver, cuando hoy es posterior a su fecha de devolución, entonces aparece como vencido; el mismo día de la devolución, no.
 - CA-27: Dada una devolución registrada, cuando se vuelve a cargar el tablero, entonces el préstamo ya no figura como activo ni vencido.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-008 — Historial del estudiante
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RF-08
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RF-08
 Como estudiante quiero ver mis préstamos y su estado para hacerles seguimiento.
 - CA-28: Dado un estudiante, cuando abre su historial, entonces ve equipo, fechas y estado (Pendiente, Aprobado, Rechazado, Vencido o Devuelto) de todas sus solicitudes.
 - CA-29: Dada una solicitud rechazada, cuando la consulta, entonces ve el motivo.
 - CA-30: Dado un estudiante, cuando pide por la API préstamos de otro, entonces no recibe esos datos (403 o 404).
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-009 — Interfaz clara en computador y celular
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RNF-01a, RNF-01b
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RNF-01a, RNF-01b
 Como usuario quiero una interfaz que se entienda y se adapte a mi pantalla.
 - CA-31: Dadas pantallas de 360 px y 1280 px de ancho, cuando se recorren todas las vistas, entonces no hay desplazamiento horizontal de la página y se completan los flujos de solicitar, aprobar y devolver.
 - CA-32: Dada una vista con datos, cuando la respuesta tarda, entonces muestra "cargando" y el botón de envío queda deshabilitado; cuando no hay registros, muestra un mensaje de vacío.
 - CA-33: Dado un fallo del servidor o de red, cuando ocurre, entonces muestra un error entendible con opción de reintentar y conserva lo escrito en el formulario.
 - CA-34: Dado un usuario que abre una ruta de otro perfil, cuando carga, entonces ve "sin permiso" con un enlace a su inicio; con la sesión vencida, vuelve al inicio de sesión.
 - CA-35: Dados los formularios, cuando se usan con teclado, entonces cada campo tiene etiqueta visible y el foco se ve.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-010 — Pruebas automáticas de las reglas
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RNF-04
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RNF-04
 Como evaluador quiero pruebas automáticas para comprobar que las reglas se cumplen.
 - CA-36: Dado el repositorio, cuando se ejecuta el comando de pruebas documentado, entonces terminan sin fallos y sin pruebas omitidas.
 - CA-37: Dadas RN-01, RN-03, RN-04 y el límite que se decida para RN-02, cuando se revisan las pruebas, entonces cada regla tiene al menos un caso permitido, uno rechazado y el valor límite, identificados con el ID de la regla.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-011 — Arranque con un comando y repositorio entregable
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** RNF-00, RNF-05, ENT-01, ENT-03, ENT-04, ENT-05
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** RNF-00, RNF-05, ENT-01, ENT-03, ENT-04, ENT-05
 Como evaluador quiero levantar el sistema con un comando y entrar con usuarios de prueba.
 - CA-38: Dada una copia limpia del repositorio y los requisitos previos documentados, cuando se ejecuta un único comando, entonces quedan funcionando backend, frontend y base de datos local con datos de ejemplo.
 - CA-39: Dado el README, cuando alguien lo sigue, entonces encuentra requisitos previos, el comando, la dirección de la aplicación y cómo correr las pruebas.
 - CA-40: Dados los usuarios de prueba del README (al menos un encargado y un estudiante, con correos `@example.com`), cuando se usan, entonces ambos inician sesión.
 - CA-41: Dado el README, cuando se lee la sección de tecnología, entonces explica por qué se eligió cada componente principal.
 - CA-42: Dado el repositorio, cuando se buscan secretos, entonces no contiene credenciales reales ni datos del ambiente de producción del cliente.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-012 — Informe de pruebas y entrega a tiempo
-**Prioridad:** P0 · **Estado:** Pendiente · **Requisitos:** ENT-02, ENT-06
+**Prioridad:** P0 · **Estado:** Completada · **Requisitos:** ENT-02, ENT-06
 Como evaluador quiero un informe por caso para saber qué se probó y qué resultado dio.
 - CA-43: Dado el informe, cuando se revisa, entonces cada CA tiene su caso con ID, resultado esperado, resultado obtenido y estado (pasó, falló o no ejecutado).
 - CA-44: Dado un caso fallido o no ejecutado, cuando se lee el informe, entonces aparece como tal con su motivo.
 - CA-45: Dadas la hora de inicio y la de la entrega, cuando se comparan, entonces no pasan más de 2 horas.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### HU-013 — Equipos dañados y desactivación con préstamos
-**Prioridad:** P1 · **Estado:** Pendiente · **Requisitos:** RF-05b, RF-06 (casos límite, según S-05 y S-06)
+**Prioridad:** P1 · **Estado:** Completada · **Requisitos:** RF-05b, RF-06 (casos límite, según S-05 y S-06)
 Como encargado quiero que el sistema evite prestar equipos dañados o desactivar los que están prestados.
 - CA-46: Dado un equipo devuelto "Con daños", cuando se guarda la devolución, entonces deja de estar disponible y no se puede solicitar hasta que el encargado lo habilite.
 - CA-47: Dado un equipo con un préstamo aprobado sin devolver, cuando se intenta desactivar, entonces responde 409 con el motivo y sigue activo.
 - CA-48: Dado un equipo desactivado con solicitudes pendientes, cuando se intenta aprobar una, entonces se rechaza la operación y se puede rechazar la solicitud con motivo.
-**Evidencia:**
+**Evidencia:** todos sus CA en PASS, en [VERIFICACION.md](../VERIFICACION.md)
 
 ### Criterios acordados por alertas
 Decididos por la persona a cargo el 29/12/2026: límite de 3 (CAP-01), RN-05 no se construye (CAP-02) y metas medibles (CAP-03 y CAP-04). CAP-01 se verifica con HU-003 y HU-004; CAP-03 y CAP-04, con HU-011.
