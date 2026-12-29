@@ -1,0 +1,20 @@
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e-4) var(--e-6); }
+.filtros .campo { width: 220px; }
+.filtros .cuenta { margin-left: auto; padding-bottom: 10px; color: var(--tinta-2); }
+.segmento { display: flex; background: var(--superficie); border: 1.5px solid var(--borde); border-radius: var(--r-control); overflow: hidden; }
+.segmento button { min-height: 43px; padding: 0 var(--e-4); border: 0; border-left: 1px solid var(--linea); background: none; cursor: pointer; }
+.segmento button:first-child { border-left: 0; }
+.segmento button:hover { background: var(--fondo); }
+.segmento button[aria-pressed='true'] { background: var(--tinta); color: #fff; font-weight: 700; }
+.segmento button:focus-visible { outline-offset: -4px; }
+.segmento button[aria-pressed='true']:focus-visible { outline-color: var(--cinta); }
+@media (max-width: 760px) {
+  .filtros { gap: var(--e-3); }
+  .filtros > .segmento, .filtros > .campo { width: 100%; }
+  .segmento { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .segmento button { grid-column: span 2; padding: 0 var(--e-1); border-top: 1px solid var(--linea); }
+  .segmento button:nth-child(-n + 3) { border-top: 0; }
+  .segmento button:nth-child(3n + 1) { border-left: 0; }
+  .segmento button:nth-child(4):nth-last-child(2), .segmento button:nth-child(5):last-child { grid-column: span 3; }
+  .filtros .cuenta { margin: 0; padding: 0; }
+}

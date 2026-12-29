@@ -1,0 +1,20 @@
+.aviso { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); padding: var(--e-3) var(--e-4); background: var(--superficie); border-left: 4px solid var(--borde); border-radius: var(--r-clip); }
+.aviso-texto { flex: 1; min-width: 200px; }
+.aviso.pendiente { border-color: var(--pendiente); }
+.aviso.vencido { border-color: var(--vencido); }
+.aviso.disponible { border-color: var(--disponible); }
+.aviso.aprobado { border-color: var(--aprobado); }
+.caja { display: grid; justify-items: start; gap: var(--e-4); padding: var(--e-6) var(--e-5); background: var(--superficie); border-radius: var(--r-panel); }
+.caja p { max-width: 65ch; }
+.cargando { display: grid; gap: var(--e-3); color: var(--tinta-2); }
+.esqueleto { background: var(--superficie); border-radius: var(--r-panel); overflow: hidden; }
+.esqueleto div { display: grid; grid-template-columns: 1.1fr 160px 2fr; align-items: center; gap: var(--e-5); height: 68px; padding: 0 var(--e-5); border-top: 1px solid var(--linea); }
+.esqueleto div:first-child { border-top: 0; }
+.esqueleto span { height: 14px; border-radius: var(--r-clip); background: var(--linea); animation: late 1.4s ease-in-out infinite alternate; }
+.esqueleto div:nth-child(even) span:first-child { width: 70%; }
+@keyframes late { to { opacity: .45; } }
+@media (max-width: 760px) {
+  .esqueleto { background: none; display: grid; gap: var(--e-3); }
+  .esqueleto div { grid-template-columns: 1fr 90px; align-content: center; height: 120px; border: 0; background: var(--superficie); border-radius: var(--r-panel); }
+  .esqueleto span:last-child { grid-column: 1 / -1; height: 20px; }
+}

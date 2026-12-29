@@ -1,0 +1,3 @@
+/* Patrón de aviso en pequeño: borde izquierdo, icono y texto; sin fondo de etiqueta para no parecer un estado. */
+.impedimento { display: flex; align-items: flex-start; gap: 6px; margin-top: var(--e-1); padding: 2px 0 2px var(--e-2); border-left: 4px solid var(--danado); font: var(--t-apoyo); font-weight: 700; color: var(--danado); }
+.impedimento svg { margin-top: 2px; }

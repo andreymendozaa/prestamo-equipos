@@ -1,18 +1,61 @@
-import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import type { Rol } from './api/tipos.ts'
+import { Marco } from './componentes/Marco.tsx'
+import { Equipos } from './paginas/encargado/Equipos.tsx'
+import { Prestamos } from './paginas/encargado/Prestamos.tsx'
+import { Solicitudes } from './paginas/encargado/Solicitudes.tsx'
+import { Tablero } from './paginas/encargado/Tablero.tsx'
+import { Catalogo } from './paginas/estudiante/Catalogo.tsx'
+import { MisPrestamos } from './paginas/estudiante/MisPrestamos.tsx'
+import { Ingreso } from './paginas/Ingreso.tsx'
+import { NoEncontrada } from './paginas/NoEncontrada.tsx'
+import { SinPermiso } from './paginas/SinPermiso.tsx'
+import { ProveedorSesion } from './sesion/ProveedorSesion.tsx'
+import { inicioDe, RUTAS, useAcceso, useSesion } from './sesion/sesion.ts'
 
-/** Pantalla de la fase base: comprueba que la interfaz habla con la API. */
+function ConSesion() {
+  const { sesion } = useAcceso()
+  const { pathname } = useLocation()
+  if (!sesion) return <Navigate to="/ingreso" replace state={{ desde: pathname }} />
+  return <Marco key={sesion.usuario.id} />
+}
+
+function Perfil({ rol }: { rol: Rol }) {
+  return useSesion().usuario.rol === rol ? <Outlet /> : <SinPermiso />
+}
+
+function Entrada({ children }: { children: ReactNode }) {
+  const { sesion } = useAcceso()
+  const { state } = useLocation() as { state: { desde?: string } | null }
+  if (!sesion) return children
+  const { rol } = sesion.usuario
+  const desde = state?.desde
+  return <Navigate to={desde && RUTAS[rol].includes(desde) ? desde : inicioDe(rol)} replace />
+}
+
+const Inicio = () => <Navigate to={inicioDe(useSesion().usuario.rol)} replace />
+
 export function App() {
-  const [estado, setEstado] = useState('Consultando…')
-  useEffect(() => {
-    fetch('/api/salud')
-      .then((r) => r.json())
-      .then((d: { estado: string }) => setEstado(d.estado === 'ok' ? 'API y base de datos en servicio' : 'La base de datos no responde'))
-      .catch(() => setEstado('La API no responde'))
-  }, [])
   return (
-    <main style={{ padding: 'var(--e-8)' }}>
-      <h1>Préstamo de equipos</h1>
-      <p role="status">{estado}</p>
-    </main>
+    <ProveedorSesion>
+      <Routes>
+        <Route path="/ingreso" element={<Entrada><Ingreso /></Entrada>} />
+        <Route element={<ConSesion />}>
+          <Route index element={<Inicio />} />
+          <Route element={<Perfil rol="ESTUDIANTE" />}>
+            <Route path="/catalogo" element={<Catalogo />} />
+            <Route path="/mis-prestamos" element={<MisPrestamos />} />
+          </Route>
+          <Route element={<Perfil rol="ENCARGADO" />}>
+            <Route path="/solicitudes" element={<Solicitudes />} />
+            <Route path="/tablero" element={<Tablero />} />
+            <Route path="/prestamos" element={<Prestamos />} />
+            <Route path="/equipos" element={<Equipos />} />
+          </Route>
+          <Route path="*" element={<NoEncontrada />} />
+        </Route>
+      </Routes>
+    </ProveedorSesion>
   )
 }

@@ -1,0 +1,11 @@
+.pide { padding: 10px 0; }
+.dato .cruce, .cruce { color: var(--vencido); font-weight: 700; }
+.revisar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-3); padding: var(--e-4) var(--e-5) var(--e-5) 64px; background: #F4F7F8; border-top: 1px dashed var(--borde); }
+.revisar > p { max-width: 75ch; }
+.revisar .aviso { border-block: 1px solid var(--linea); border-right: 1px solid var(--linea); }
+.otra-ventana { max-width: 720px; background: var(--superficie); border-radius: var(--r-clip); }
+@media (max-width: 760px) {
+  .pide { padding: 0; }
+  .revisar { margin-top: -20px; padding: var(--e-3) 14px var(--e-4); border: 0; border-radius: 0 0 var(--r-panel) var(--r-panel); background: var(--superficie); }
+  .revisar .acciones .btn { flex: 1; }
+}

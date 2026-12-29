@@ -1,0 +1,9 @@
+.est { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 7px; border-radius: var(--r-clip); font: var(--t-apoyo); font-weight: 700; white-space: nowrap; }
+.est svg { flex: none; }
+.est.disponible { color: var(--disponible); background: var(--disponible-f); }
+.est.ocupado, .est.devuelto, .est.desactivado { color: var(--devuelto); background: var(--devuelto-f); }
+.est.vencido { color: var(--vencido); background: var(--vencido-f); }
+.est.pendiente { color: var(--pendiente); background: var(--pendiente-f); }
+.est.aprobado { color: var(--aprobado); background: var(--aprobado-f); }
+.est.rechazado { color: var(--rechazado); background: var(--rechazado-f); }
+.est.danado { color: var(--danado); background: var(--danado-f); }

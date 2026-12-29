@@ -1,0 +1,23 @@
+.entrada { display: grid; grid-template-columns: minmax(400px, 5fr) 8fr; min-height: 100dvh; }
+.lado-form { display: grid; align-content: center; justify-items: center; padding: var(--e-12) 40px; background: var(--superficie); }
+.lado-form form { display: grid; gap: var(--e-5); width: 100%; max-width: 360px; }
+.lado-form h1 { font-size: 2.5rem; line-height: 1.1; }
+.lado-form .centro { margin-top: var(--e-2); color: var(--tinta-2); }
+.lado-form .btn { width: 100%; min-height: 50px; }
+.lado-form .aviso { background: var(--fondo); }
+.lado-form .nota { font: var(--t-apoyo); color: var(--tinta-2); }
+.mesa { position: relative; display: grid; grid-template-rows: repeat(6, 1fr); padding: 64px 0; background: var(--tinta); overflow: hidden; }
+.mesa::before { content: ""; position: absolute; inset: 0; left: 42%; width: 9%; background: var(--cinta); }
+.mesa div { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; border-top: 1px solid #3A4A54; }
+.mesa div:last-child { border-bottom: 1px solid #3A4A54; }
+.mesa i { display: flex; align-items: center; height: 62%; padding-left: var(--e-4); border: 2px solid var(--tinta); border-radius: 5px; background: var(--fondo); color: var(--tinta); }
+.mesa i.vacio { background: var(--tinta); border: 2px dashed var(--nav-2); color: var(--nav-2); }
+@media (max-width: 760px) {
+  .entrada { grid-template-columns: minmax(0, 1fr); grid-template-rows: 200px 1fr; }
+  .lado-form { order: 2; align-content: start; padding: var(--e-8) var(--e-5); }
+  .lado-form h1 { font-size: 2rem; }
+  .mesa { grid-template-rows: repeat(3, 1fr); padding: 0; }
+  .mesa div:nth-child(n + 4) { display: none; }
+  .mesa svg { width: 26px; height: 26px; }
+  .mesa i { padding-left: var(--e-2); }
+}

@@ -1,0 +1,13 @@
+.opciones { display: grid; gap: var(--e-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.opciones legend { margin-bottom: 6px; padding: 0; font-weight: 700; font-size: .9375rem; }
+.opciones label { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 0 var(--e-3); min-height: var(--control); padding: var(--e-2) var(--e-3); border: 1.5px solid var(--borde); border-radius: var(--r-control); cursor: pointer; }
+.opciones label:hover { border-color: var(--tinta); }
+.opciones label:has(:checked) { border-color: var(--tinta); box-shadow: inset 4px 0 0 var(--cinta); }
+.opciones label:has(:focus-visible) { outline: 3px solid var(--azul); outline-offset: 2px; }
+.opciones input { width: 20px; height: 20px; margin: 0; accent-color: var(--tinta); }
+.opciones input:focus-visible { outline: none; }
+.opciones span { font-weight: 700; }
+.opciones small { grid-column: 2; font: var(--t-apoyo); color: var(--tinta-2); }
+.opciones.mal label { border: 2px solid var(--vencido); }
+.error-campo { font: var(--t-apoyo); font-weight: 700; color: var(--vencido); }
+.dialogo .aviso { background: var(--fondo); }

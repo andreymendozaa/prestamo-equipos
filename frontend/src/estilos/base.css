@@ -4,9 +4,28 @@
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--fondo); color: var(--tinta); font: var(--t-base); }
 h1, h2, h3, p { margin: 0; }
-h1 { font: var(--t-pantalla); }
+h1 { font: var(--t-pantalla); text-wrap: balance; }
 h2 { font: var(--t-seccion); }
+a { color: var(--azul); }
+svg { display: block; flex: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+.cuerpo { display: grid; gap: var(--e-6); align-content: start; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 1440px; margin: 0 auto; padding: var(--e-8); }
+.titulo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e-3) var(--e-6); }
+.titulo p { max-width: 65ch; margin-top: var(--e-1); color: var(--tinta-2); }
+.titulo .activos { margin: 0; color: var(--tinta); font-weight: 700; }
+.seccion { display: grid; gap: var(--e-3); grid-template-columns: minmax(0, 1fr); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.preformato { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  h1 { font-size: 1.625rem; }
+  .cuerpo { gap: var(--e-5); padding: var(--e-5) var(--e-4) var(--e-6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
