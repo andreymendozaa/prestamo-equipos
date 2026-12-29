@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propuesta de diseño: préstamo de equipos</title>
+<style>
+:root{
+  --tinta:#17232B; --tinta-2:#4A5A64; --fondo:#E4E9EB; --superficie:#FFFFFF; --cinta:#FFC72E; --cinta-suave:#FFF3CC; --azul:#1A4FA0;
+  --linea:#C9D2D6; --borde:#6B7B85; --nav-2:#C3CED4; --desh-fondo:#D3DADD; --desh-texto:#4A5861;
+  --pendiente:#6A3D9A; --pendiente-f:#F0E8F8; --aprobado:#1A4FA0; --aprobado-f:#E1EBF8; --vencido:#A81E1E; --vencido-f:#FBE4E1;
+  --rechazado:#5F4538; --rechazado-f:#EFE6E1; --devuelto:#3F4E57; --devuelto-f:#DDE3E6; --disponible:#14653A; --disponible-f:#DDF1E4; --danado:#8A4300; --danado-f:#FCE8D2;
+  --titulos:"Saira Semi Condensed","Bahnschrift SemiCondensed","Bahnschrift","Arial Narrow",sans-serif;
+  --texto:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --r-clip:3px; --r-control:5px; --r-panel:8px; --sombra:0 12px 32px rgba(23,35,43,.22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--tinta);font:400 16px/1.5 var(--texto)}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--azul)}
+svg{display:block;flex:none}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.barra :focus-visible,.pie :focus-visible{outline-color:var(--cinta)}
+
+/* Hoja de presentación (no hace parte del producto) */
+.hoja-cab{padding:32px 24px 24px;max-width:1440px;margin:auto}
+.hoja-cab h1{font:600 32px/1.2 var(--titulos)}
+.hoja-cab p{max-width:70ch;margin-top:8px;color:var(--tinta-2)}
+.hoja-cab nav{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:16px}
+.hoja-cab nav a{padding:10px 0}
+.lamina{padding:40px 0 56px;border-top:1px solid var(--linea);scroll-margin-top:0}
+.rotulo{max-width:1440px;margin:0 auto 16px;padding:0 24px}
+.rotulo h2{font:600 24px/1.25 var(--titulos)}
+.rotulo p{color:var(--tinta-2);max-width:75ch}
+.pc-scroll{overflow-x:auto}
+.pc{width:100%;min-width:1080px;max-width:1440px;margin:auto;border-block:1px solid var(--borde)}
+.cel-zona{display:flex;justify-content:center;padding:0 0}
+.cel{width:390px;max-width:100%;border:1px solid var(--borde);border-radius:20px;overflow:hidden}
+
+/* Producto */
+.app{container:app/inline-size;background:var(--fondo)}
+.barra{background:var(--tinta);color:#fff;display:flex;align-items:center;gap:32px;padding:0 32px;min-height:60px}
+.marca{display:flex;align-items:center;gap:10px;font:600 18px/1.2 var(--titulos);color:#fff;text-decoration:none}
+.barra nav{display:flex;flex:1;gap:4px;align-self:stretch}
+.barra nav a{display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--nav-2);text-decoration:none;border-bottom:4px solid transparent;border-top:4px solid transparent}
+.barra nav a:hover{color:#fff}
+.barra nav a[aria-current]{color:#fff;font-weight:700;border-bottom-color:var(--cinta)}
+.num{background:#fff;color:var(--tinta);border-radius:10px;min-width:22px;padding:0 6px;text-align:center;font-size:14px;font-weight:700;line-height:20px}
+.quien{display:flex;align-items:center;gap:16px;font-size:15px}
+.quien button{background:none;border:1px solid var(--nav-2);border-radius:var(--r-control);color:#fff;min-height:44px;padding:0 14px;cursor:pointer}
+.pie{display:none}
+.cuerpo{padding:32px;display:grid;gap:24px}
+.titulo{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap}
+.titulo h1{font:600 32px/1.15 var(--titulos)}
+.titulo p{color:var(--tinta-2);margin-top:4px;max-width:65ch}
+
+.btn{min-height:44px;padding:0 16px;border-radius:var(--r-control);border:1.5px solid var(--borde);background:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--tinta);background:var(--fondo)}
+.btn.principal{background:var(--cinta);border-color:var(--tinta)}
+.btn.principal:hover{background:#FFD562}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{background:var(--desh-fondo);color:var(--desh-texto);border-color:transparent;cursor:not-allowed}
+.btn.foco{outline:3px solid var(--azul);outline-offset:2px}
+
+.campo{display:grid;gap:6px;font-weight:700;font-size:15px}
+.campo input,.campo select{width:100%;min-height:46px;padding:0 12px;border:1.5px solid var(--borde);border-radius:var(--r-control);background:#fff;font-weight:400;font-size:16px}
+.campo small{font-weight:400;font-size:14px;color:var(--tinta-2)}
+.campo.mal input{border-color:var(--vencido);border-width:2px}
+.campo.mal small{color:var(--vencido);font-weight:700}
+
+.est{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 7px;border-radius:var(--r-clip);font-size:14px;font-weight:700;line-height:20px;white-space:nowrap}
+.est svg{width:14px;height:14px}
+.est.disponible{color:var(--disponible);background:var(--disponible-f)}
+.est.ocupado,.est.devuelto{color:var(--devuelto);background:var(--devuelto-f)}
+.est.vencido{color:var(--vencido);background:var(--vencido-f)}
+.est.pendiente{color:var(--pendiente);background:var(--pendiente-f)}
+.est.aprobado{color:var(--aprobado);background:var(--aprobado-f)}
+.est.rechazado{color:var(--rechazado);background:var(--rechazado-f)}
+.est.danado{color:var(--danado);background:var(--danado-f)}
+
+/* Línea de tiempo: 14 días, 1 columna por día. Es la pieza que une los dos perfiles. */
+.lineas{background:var(--superficie);border-radius:var(--r-panel);overflow:hidden}
+.fila{display:grid;grid-template-columns:var(--cols);column-gap:20px;padding:0 20px;border-top:1px solid var(--linea);align-items:stretch}
+.fila>*{align-self:center;min-width:0}
+.fila>.pista,.fila>.eje{align-self:stretch}
+.fila.cab{border-top:0;font-size:14px;color:var(--tinta-2)}
+.cat{--cols:minmax(270px,1.1fr) 190px minmax(0,2fr) 112px}
+.tab{--cols:220px minmax(0,1fr) 172px}
+.eje,.pista{display:grid;grid-template-columns:repeat(14,minmax(0,1fr))}
+.eje span{display:grid;place-items:center;align-content:center;padding:6px 0;line-height:1.2;font-variant-numeric:tabular-nums}
+.eje b{font:600 16px/1.2 var(--titulos);color:var(--tinta)}
+.eje .hoy{background:var(--cinta);color:var(--tinta)}
+.pista{grid-auto-rows:28px;gap:4px 0;align-content:center;padding:12px 0;min-height:68px;
+  background:linear-gradient(var(--cinta-suave),var(--cinta-suave)) calc(100%*3/13) 0/calc(100%/14) 100% no-repeat,
+  repeating-linear-gradient(90deg,var(--linea) 0 1px,transparent 1px calc(100%/14))}
+.clip{margin:0 2px;padding:0 8px;border-radius:var(--r-clip);font-size:14px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.clip.aprobado{background:var(--aprobado)}
+.clip.vencido{background:var(--vencido);margin-right:0;border-radius:3px 0 0 3px}
+.clip.atraso{margin-left:0;border-radius:0 3px 3px 0;border:2px solid var(--vencido);border-left:0;background:repeating-linear-gradient(135deg,var(--vencido-f) 0 5px,#E9A29B 5px 8px)}
+.clip.pendiente{background:#fff;color:var(--pendiente);border:2px dashed var(--pendiente);line-height:24px;font-weight:700}
+.clip.ocupado{background:repeating-linear-gradient(135deg,#4A5A64 0 6px,#5C6C76 6px 9px)}
+.equipo{display:flex;gap:12px;align-items:center;padding:12px 0}
+.equipo svg{width:32px;height:32px;stroke-width:1.4}
+.equipo h3{font:600 18px/1.25 var(--titulos)}
+.equipo p{font-size:14px;color:var(--tinta-2);line-height:1.4}
+.derecha{justify-self:end}
+.solo-cel{display:none}
+.nota-fila{font-size:14px;color:var(--tinta-2)}
+
+.filtros{display:flex;gap:16px 24px;align-items:end;flex-wrap:wrap}
+.segmento{display:flex;background:#fff;border:1.5px solid var(--borde);border-radius:var(--r-control);overflow:hidden}
+.segmento button{border:0;background:none;min-height:44px;padding:0 16px;cursor:pointer;border-left:1px solid var(--linea)}
+.segmento button:first-child{border-left:0}
+.segmento button[aria-pressed=true]{background:var(--tinta);color:#fff;font-weight:700}
+.segmento button:focus-visible{outline-offset:-4px}
+.filtros .campo{width:220px}
+.filtros .cuenta{margin-left:auto;color:var(--tinta-2);padding-bottom:10px}
+.aviso{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border-left:4px solid var(--pendiente);border-radius:var(--r-clip)}
+.aviso p{flex:1;min-width:200px}
+
+.pedir{padding:20px 20px 24px 64px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr);gap:32px;background:#F4F7F8;border-top:1px dashed var(--borde)}
+.pedir h4{font:600 18px/1.3 var(--titulos);margin:0 0 10px}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dias span{font-size:14px;color:var(--tinta-2)}
+.dias button{min-height:52px;padding:4px 0;border:1.5px solid var(--borde);background:#fff;border-radius:var(--r-clip);line-height:1.15;cursor:pointer;font-size:16px}
+.dias small{display:block;font-size:12px}
+.dias .sel{background:var(--cinta);border-color:var(--tinta);font-weight:700}
+.dias button:disabled{cursor:not-allowed;border-color:transparent;color:var(--desh-texto);background:var(--desh-fondo)}
+.dias .ocu:disabled{color:#fff;background:repeating-linear-gradient(135deg,#4A5A64 0 6px,#56666F 6px 9px)}
+.form{display:grid;gap:14px;align-content:start}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acciones{display:flex;gap:12px;flex-wrap:wrap}
+
+.resumen{display:flex;gap:8px 40px;flex-wrap:wrap}
+.resumen a{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none;padding:6px 0;border-bottom:4px solid transparent}
+.resumen a:hover{border-bottom-color:var(--borde)}
+.resumen b{font:600 40px/1 var(--titulos);font-variant-numeric:tabular-nums}
+.resumen .mal b,.resumen .mal span{color:var(--vencido)}
+.resumen .mal span{font-weight:700}
+.tablero{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.lado{display:grid;gap:28px}
+.lado h2,.sub{font:600 20px/1.25 var(--titulos);margin-bottom:8px}
+.lado li{padding:12px 0;border-top:1px solid #AEBBC1}
+.lado li p{font-size:15px;color:var(--tinta-2)}
+.lado .linea{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.cruce{color:var(--vencido)!important;font-weight:700}
+.leyenda{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--tinta-2);padding:12px 20px;border-top:1px solid var(--linea)}
+.leyenda span{display:flex;align-items:center;gap:8px}
+.leyenda .clip{width:28px;height:16px;padding:0;margin:0;border-radius:3px}
+.leyenda .atraso{border-left:2px solid var(--vencido)}
+
+.entrada{display:grid;grid-template-columns:minmax(400px,5fr) 8fr;min-height:760px}
+.entrada .lado-form{background:#fff;display:grid;align-content:center;justify-items:center;padding:48px 40px}
+.entrada form{width:100%;max-width:360px;display:grid;gap:20px}
+.entrada h1{font:600 40px/1.1 var(--titulos)}
+.entrada .centro{color:var(--tinta-2);margin-top:8px}
+.entrada .btn{width:100%;min-height:50px}
+.mesa{background:var(--tinta);position:relative;display:grid;grid-template-rows:repeat(6,1fr);padding:64px 0;overflow:hidden}
+.mesa::before{content:"";position:absolute;inset:0;left:42%;width:9%;background:var(--cinta)}
+.mesa div{position:relative;display:grid;grid-template-columns:repeat(12,1fr);align-items:center;border-top:1px solid #3A4A54}
+.mesa div:last-child{border-bottom:1px solid #3A4A54}
+.mesa i{height:62%;border-radius:5px;background:#E4E9EB;color:var(--tinta);display:flex;align-items:center;padding-left:16px;border:2px solid var(--tinta)}
+.mesa i.vacio{background:var(--tinta);border:2px dashed #C3CED4;color:#C3CED4}
+.mesa svg{width:36px;height:36px;stroke-width:1.3}
+
+.estados{max-width:1440px;margin:auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px 40px}
+.estados h3{font:600 18px/1.3 var(--titulos);margin-bottom:12px}
+.pila{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.caja{background:var(--fondo);border-radius:var(--r-panel);padding:20px;display:grid;gap:12px;justify-items:start}
+.esq{height:14px;border-radius:3px;background:#C3CED4;width:100%;animation:late 1.4s ease-in-out infinite alternate}
+@keyframes late{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@container app (max-width:760px){
+  .barra{padding:0 8px 0 16px;justify-content:space-between;min-height:56px}
+  .barra nav,.quien span{display:none}
+  .quien button{border-color:transparent}
+  .pie{display:flex;background:var(--tinta);position:sticky;bottom:0}
+  .pie a{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;padding:8px 2px 10px;color:var(--nav-2);text-decoration:none;font-size:13px;border-top:4px solid transparent;position:relative}
+  .pie a[aria-current]{color:#fff;font-weight:700;border-top-color:var(--cinta)}
+  .pie .num{position:absolute;top:2px;left:calc(50% + 8px)}
+  .cuerpo{padding:20px 16px 24px;gap:20px}
+  .titulo h1{font-size:26px}
+  .titulo .btn{width:100%}
+  .filtros{gap:12px}
+  .filtros>div,.filtros .campo{width:100%}
+  .segmento{display:grid;grid-template-columns:repeat(6,1fr)}
+  .segmento button{padding:0 4px;grid-column:span 2;border-top:1px solid var(--linea)}
+  .segmento button:nth-child(n+4){grid-column:span 3}
+  .filtros .cuenta{margin:0;padding:0}
+  .lineas{background:none;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow:visible}
+  .fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;background:#fff;border:0;border-radius:var(--r-panel);padding:14px}
+  .fila.cab{display:none}
+  .equipo{padding:0;grid-column:1/-1}
+  .fila>.pista{grid-column:1/-1;grid-row:3;padding:6px 0;min-height:0;grid-auto-rows:20px}
+  .fila>.eje{display:grid;grid-column:1/-1;grid-row:2;font-size:12px;margin-bottom:-10px}
+  .eje span{padding:3px 0}
+  .eje i{display:none}
+  .eje b{font-size:14px}
+  .clip{font-size:0;padding:0;margin:0 1px}
+  .solo-cel{display:block}
+  .cat .fila>.estado{grid-row:4;grid-column:1}
+  .cat .fila>.derecha{grid-row:4;grid-column:2}
+  .tab .fila>.derecha{grid-column:1/-1;grid-row:4;justify-self:stretch}
+  .tab .fila>.derecha .btn{width:100%}
+  .tab .fila>.derecha:empty{display:none}
+  .pedir{grid-template-columns:minmax(0,1fr);padding:16px 14px;gap:20px;border:0;border-radius:0 0 8px 8px;margin-top:-20px;background:#fff}
+  .pedir .btn{flex:1}
+  .leyenda{background:#fff;border:0;border-radius:var(--r-panel);padding:12px 14px}
+  .resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .resumen a{display:grid;gap:4px;font-size:15px}
+  .resumen b{font-size:34px}
+  .tablero{grid-template-columns:minmax(0,1fr)}
+  .entrada{grid-template-columns:minmax(0,1fr);min-height:760px;grid-template-rows:200px 1fr}
+  .entrada .lado-form{order:2;align-content:start;padding:32px 20px}
+  .entrada h1{font-size:32px}
+  .mesa{padding:0;grid-template-rows:repeat(3,1fr)}
+  .mesa div:nth-child(n+4){display:none}
+  .mesa svg{width:26px;height:26px}
+  .mesa i{padding-left:8px}
+}
+</style>
+</head>
+<body>
+<header class="hoja-cab">
+  <h1>Propuesta de diseño: préstamo de equipos</h1>
+  <p>Cada equipo es una pista y cada préstamo es un clip, como en un programa de edición de video. La cinta amarilla marca dónde estás y qué sigue: hoy, los días que eliges y la acción principal. Los datos son de ejemplo.</p>
+  <nav aria-label="Pantallas de la propuesta">
+    <a href="#ingreso-pc">Inicio de sesión, computador</a><a href="#ingreso-cel">Inicio de sesión, celular</a>
+    <a href="#catalogo-pc">Catálogo, computador</a><a href="#catalogo-cel">Catálogo, celular</a>
+    <a href="#tablero-pc">Tablero, computador</a><a href="#tablero-cel">Tablero, celular</a>
+    <a href="#estados">Estados y componentes</a>
+  </nav>
+</header>
+<main id="laminas"></main>
+
+<section class="lamina" id="estados">
+  <div class="rotulo"><h2>Estados y componentes</h2><p>Cada estado lleva icono y palabra: se entiende también sin color.</p></div>
+  <div class="estados">
+    <div><h3>Etiquetas de estado</h3><div class="pila" id="etiquetas"></div></div>
+    <div><h3>Botones</h3><div class="pila"><button class="btn principal">Enviar solicitud</button><button class="btn">Cancelar</button><button class="btn foco">Con foco</button><button class="btn principal" disabled>Enviando…</button></div></div>
+    <div><h3>Campo con error</h3><label class="campo mal">Fecha de devolución<input type="text" value="24/10/2026" aria-invalid="true"><small>El préstamo dura máximo 7 días. Elige hasta el 22 de octubre.</small></label></div>
+    <div><h3>Sin resultados</h3><div class="caja"><p><b>Ningún portátil está disponible hoy.</b><br>Prueba con otra categoría o mira todas las fechas.</p><button class="btn">Limpiar filtros</button></div></div>
+    <div><h3>Error de conexión</h3><div class="caja" role="alert"><p><b>No se pudo cargar el catálogo.</b><br>Revisa tu conexión e intenta de nuevo. No perdiste lo que escribiste.</p><button class="btn">Reintentar</button></div></div>
+    <div><h3>Cargando</h3><div class="caja"><p>Cargando equipos…</p><div class="esq"></div><div class="esq" style="width:70%"></div><div class="esq" style="width:85%"></div></div></div>
+  </div>
+</section>
+
+<script>
+const svg=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={
+  cam:svg('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/><path d="M18 10.5h.5"/>'),
+  tri:svg('<path d="M8 3h8v4H8zM12 7v5M12 10 6 21M12 10l6 11M12 12v9"/>'),
+  mic:svg('<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+  por:svg('<path d="M5 5h14v10H5zM2.5 19h19L19 15H5z"/>'),
+  ok:svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), reloj:svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/>'),
+  alerta:svg('<path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17.2v.1"/>'), equis:svg('<path d="m6 6 12 12M18 6 6 18"/>'),
+  vuelta:svg('<path d="M9 6 4.5 10.5 9 15M5 10.5h9a5 5 0 0 1 0 10h-3"/>'), candado:svg('<path d="M5 11h14v9.5H5zM8 11V7.5a4 4 0 0 1 8 0V11"/>'),
+  llave:svg('<path d="M14.5 6.5a4.5 4.5 0 0 0-6 5.5L3 17.5 6.500 21l5.500-5.500a4.500 4.500 0 0 0 5.500-6l-3 3-3-3z"/>'),
+  pistas:svg('<path d="M3 6h9M15 6h6M3 12h4M10 12h11M3 18h12"/>'), hoja:svg('<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>'), caja:svg('<path d="M3 8h18v12H3zM8 8V4.500h8V8M3 13h18"/>')
+};
+const marca=svg('<path d="M3 6h7M3 12h12M3 18h5" stroke-width="3"/><path d="M18.500 3v18" stroke="#FFC72E" stroke-width="4" stroke-linecap="butt"/>');
+const icoEst={disponible:I.ok,ocupado:I.candado,vencido:I.alerta,pendiente:I.reloj,aprobado:I.ok,rechazado:I.equis,devuelto:I.vuelta,danado:I.llave};
+const est=(t,txt)=>`<span class="est ${t}">${icoEst[t]}${txt}</span>`;
+const L=['L','M','X','J','V','S','D'];
+const eje=c=>`<div class="eje ${c||''}" aria-hidden="true">${Array.from({length:14},(_,i)=>`<span class="${i==3?'hoy':''}"><i style="font-style:normal">${i==3?'Hoy':L[i%7]}</i><b>${12+i}</b></span>`).join('')}</div>`;
+// clip: [tipo, primer día, último día, texto, carril]
+const pista=(clips,desc)=>`<div class="pista" role="img" aria-label="${desc}">${clips.map(([t,a,b,x,r])=>`<span class="clip ${t}" style="grid-column:${a-11}/${b-10};grid-row:${r||1}">${x||''}</span>`).join('')}</div>`;
+
+const barra=(menu,quien)=>`<header class="barra"><a class="marca" href="#">${marca}Préstamo de equipos</a><nav aria-label="Menú principal">${menu.map(m=>`<a href="#" ${m[3]?'aria-current="page"':''}>${m[0]}${m[2]?`<span class="num">${m[2]}</span>`:''}</a>`).join('')}</nav><div class="quien"><span>${quien}</span><button>Salir</button></div></header>`;
+const pie=menu=>`<nav class="pie" aria-label="Menú principal">${menu.map(m=>`<a href="#" ${m[3]?'aria-current="page"':''}>${m[1]}${m[4]||m[0]}${m[2]?`<span class="num">${m[2]}</span>`:''}</a>`).join('')}</nav>`;
+
+const ingreso=()=>`<div class="entrada"><div class="lado-form"><form onsubmit="return false">
+  <div><h1>Préstamo de equipos</h1><p class="centro">Centro de Medios Horizonte</p></div>
+  <label class="campo">Correo<input type="email" autocomplete="off" placeholder="nombre@example.com"></label>
+  <label class="campo">Contraseña<input type="password" autocomplete="off"></label>
+  <button class="btn principal">Iniciar sesión</button>
+  <p class="nota-fila">Si no tienes cuenta o la olvidaste, acércate al mostrador del centro.</p></form></div>
+  <div class="mesa" aria-hidden="true">
+  <div><i style="grid-column:2/6">${I.cam}</i><i style="grid-column:8/12" class="vacio">${I.cam}</i></div>
+  <div><i style="grid-column:4/10">${I.tri}</i></div>
+  <div><i style="grid-column:1/4">${I.mic}</i><i style="grid-column:6/9">${I.mic}</i></div>
+  <div><i style="grid-column:7/13">${I.por}</i></div>
+  <div><i style="grid-column:3/7">${I.cam}</i><i style="grid-column:9/12" class="vacio">${I.mic}</i></div>
+  <div><i style="grid-column:2/5">${I.tri}</i><i style="grid-column:6/11">${I.por}</i></div></div></div>`;
+
+const equipo=(ic,n,sub,extra)=>`<div class="equipo">${I[ic]}<div><h3>${n}</h3><p>${sub}</p>${extra||''}</div></div>`;
+const filaCat=(ic,n,sub,e,clips,desc,btn)=>`<li class="fila">${equipo(ic,n,sub)}<div class="estado">${e}</div>${eje('solo-cel')}${pista(clips,desc)}<div class="derecha">${btn===0?'<button class="btn" disabled>Solicitar</button>':btn||'<button class="btn">Solicitar</button>'}</div></li>`;
+const dias=()=>{let h=L.map(d=>`<span>${d}</span>`).join('');for(let d=12;d<26;d++){const p=d<15,o=d>18&&d<24,s=d>15&&d<19;h+=`<button type="button" class="${o?'ocu':s?'sel':''}" ${p||o?'disabled':''} ${s?'aria-pressed="true"':''}>${d}<small>${o?'Ocupado':d==15?'Hoy':d==16?'Inicio':d==18?'Entrega':'&nbsp;'}</small></button>`}return h};
+const menuE=[['Catálogo',I.caja,0,1],['Mis préstamos',I.hoja,1,0]];
+const catalogo=()=>barra(menuE,'Laura Mejía')+`<div class="cuerpo">
+  <div class="titulo"><div><h1>Elige un equipo y mira qué días está libre</h1><p>Puedes pedirlo desde hoy y tenerlo hasta 7 días.</p></div></div>
+  <div class="aviso"><p>Tu solicitud del trípode Manfrotto Befree, del 17 al 19 de octubre, está pendiente de aprobación.</p><a href="#">Ver mis préstamos</a></div>
+  <div class="filtros"><div><div class="segmento" role="group" aria-label="Categoría"><button aria-pressed="true">Todos</button><button aria-pressed="false">Cámaras</button><button aria-pressed="false">Trípodes</button><button aria-pressed="false">Micrófonos</button><button aria-pressed="false">Portátiles</button></div></div>
+  <label class="campo">Disponibilidad<select><option>Todas</option><option>Disponibles hoy</option><option>No disponibles hoy</option></select></label><p class="cuenta">Mostrando 8 de 25 equipos</p></div>
+  <ul class="lineas cat"><li class="fila cab" aria-hidden="true"><span>Equipo</span><span>Hoy</span>${eje()}<span></span></li>
+  ${filaCat('cam','Blackmagic Pocket 4K','CAM-08, cámara de cine',est('disponible','Disponible'),[['ocupado',19,23]],'Ocupado del 19 al 23 de octubre. Libre los demás días.','<button class="btn" aria-expanded="true">Cerrar</button>')}
+  <li class="pedir"><div><h4>Elige los días</h4><div class="dias">${dias()}</div></div>
+    <form class="form" onsubmit="return false"><h4 style="margin:0">Tu solicitud</h4><div class="dos"><label class="campo">Inicio<input type="date" value="2026-10-16"></label><label class="campo">Devolución<input type="date" value="2026-10-18"></label></div>
+    <p>Son 3 días. Devuélvelo a más tardar el domingo 18 de octubre.</p><div class="acciones"><button class="btn principal">Enviar solicitud</button><button class="btn" type="button">Cancelar</button></div></form></li>
+  ${filaCat('cam','Canon EOS R10','CAM-01, cámara de foto y video',est('disponible','Disponible'),[],'Libre del 15 al 25 de octubre.')}
+  ${filaCat('cam','Sony ZV-E10','CAM-06, cámara de foto y video',est('ocupado','Ocupado hasta el 20'),[['ocupado',14,20]],'Ocupado del 14 al 20 de octubre.')}
+  ${filaCat('tri','Manfrotto Befree','TRI-02, trípode de viaje',est('ocupado','Ocupado hasta el 16'),[['ocupado',13,16]],'Ocupado del 13 al 16 de octubre.')}
+  ${filaCat('tri','Benro KH26','TRI-05, trípode de video',est('danado','Dañado'),[],'Fuera de préstamo por daño.',0)}
+  ${filaCat('mic','Zoom H5','MIC-01, grabadora de audio',est('ocupado','Ocupado hasta el 17'),[['ocupado',15,17]],'Ocupado del 15 al 17 de octubre.')}
+  ${filaCat('mic','Sennheiser MKE 600','MIC-04, micrófono de cañón',est('disponible','Disponible'),[],'Libre del 15 al 25 de octubre.')}
+  ${filaCat('por','MacBook Air M2','POR-05, portátil de edición',est('ocupado','Ocupado hasta el 18'),[['ocupado',12,18]],'Ocupado del 12 al 18 de octubre.')}
+  </ul><div><button class="btn">Mostrar más equipos</button></div></div>`+pie(menuE);
+
+const filaTab=(ic,n,sub,quien,clips,desc,btn)=>`<li class="fila">${equipo(ic,n,sub,`<p class="solo-cel">${quien}</p>`)}${eje('solo-cel')}${pista(clips,desc)}<div class="derecha">${btn?'<button class="btn">Registrar devolución</button>':''}</div></li>`;
+const menuA=[['Tablero',I.pistas,0,1],['Solicitudes',I.reloj,3,0],['Préstamos',I.hoja,0,0],['Equipos',I.caja,0,0]];
+const pide=(n,e,f,x)=>`<li><div class="linea"><div><b>${n}</b><p>${e}<br>${f}</p></div><button class="btn" aria-label="Revisar la solicitud de ${n}">Revisar</button></div>${x||''}</li>`;
+const tablero=()=>barra(menuA,'Paula Santamaría, encargada')+`<div class="cuerpo">
+  <div class="titulo"><div><h1>Jueves 15 de octubre</h1><p>Dos equipos no han vuelto y tres solicitudes esperan respuesta.</p></div><button class="btn principal">Registrar devolución</button></div>
+  <div class="resumen"><a href="#" class="mal"><b>2</b><span>vencidos</span></a><a href="#"><b>8</b><span>préstamos activos</span></a><a href="#"><b>18</b><span>equipos disponibles</span></a></div>
+  <div class="tablero"><section><ul class="lineas tab"><li class="fila cab" aria-hidden="true"><span style="align-self:center">Equipo</span>${eje()}<span></span></li>
+  ${filaTab('cam','Canon EOS R50','CAM-03','Valeria Quintero, 3 días de atraso',[['vencido',12,12,''],['atraso',13,15,'']],'Valeria Quintero. Debía volver el 12 de octubre, 3 días de atraso.',1)}
+  ${filaTab('mic','Rode Wireless GO II','MIC-07','Tomás Arbeláez, 1 día de atraso',[['vencido',12,14,'Tomás Arbeláez'],['atraso',15,15,'']],'Tomás Arbeláez. Debía volver el 14 de octubre, 1 día de atraso.',1)}
+  ${filaTab('tri','Manfrotto Befree','TRI-02','Daniela Ospina, vuelve el 16',[['aprobado',13,16,'Daniela Ospina'],['pendiente',17,19,'Laura Mejía']],'Daniela Ospina del 13 al 16. Solicitud pendiente de Laura Mejía del 17 al 19.')}
+  ${filaTab('mic','Zoom H5','MIC-01','Samuel Restrepo, vuelve el 17',[['aprobado',15,17,'Samuel Restrepo']],'Samuel Restrepo del 15 al 17.')}
+  ${filaTab('por','MacBook Air M2','POR-05','Julián Cárdenas, vuelve el 18',[['aprobado',12,18,'Julián Cárdenas']],'Julián Cárdenas del 12 al 18.')}
+  ${filaTab('cam','Sony ZV-E10','CAM-06','Mariana Duque, vuelve el 20',[['aprobado',14,20,'Mariana Duque'],['pendiente',19,22,'Nicolás Vélez',2]],'Mariana Duque del 14 al 20. Solicitud de Nicolás Vélez del 19 al 22, se cruza dos días.')}
+  ${filaTab('cam','Blackmagic Pocket 4K','CAM-08','Camila Herrera, desde el 19',[['aprobado',19,23,'Camila Herrera']],'Camila Herrera del 19 al 23.')}
+  ${filaTab('por','Lenovo ThinkPad P14s','POR-02','Esteban Rojas, desde el 21',[['aprobado',21,25,'Esteban Rojas']],'Esteban Rojas del 21 al 25.')}
+  <li class="leyenda"><span><i class="clip aprobado"></i>Aprobado</span><span><i class="clip atraso"></i>Días de atraso</span><span><i class="clip pendiente"></i>Solicitud pendiente</span></li></ul></section>
+  <div class="lado"><section><h2>Solicitudes por decidir</h2><ul>
+  ${pide('Laura Mejía','Manfrotto Befree','17 al 19 de octubre')}
+  ${pide('Andrés Pineda','Sennheiser MKE 600','16 al 18 de octubre')}
+  ${pide('Nicolás Vélez','Sony ZV-E10','19 al 22 de octubre','<p class="cruce">Se cruza con un préstamo aprobado hasta el 20.</p>')}</ul></section>
+  <section><h2>Disponibles hoy</h2><ul>${[['Cámaras','6 de 8'],['Trípodes','3 de 5'],['Micrófonos','5 de 7'],['Portátiles','4 de 5']].map(x=>`<li class="linea"><a href="#">${x[0]}</a><span>${x[1]}</span></li>`).join('')}</ul></section></div></div></div>`+pie(menuA);
+
+const P=[['ingreso','Inicio de sesión',ingreso,'La misma entrada para los dos perfiles. La ilustración es la línea de tiempo del producto.'],
+ ['catalogo','Catálogo del estudiante',catalogo,'Las fechas ocupadas se ven antes de pedir. Un equipo abierto muestra la solicitud en el mismo lugar.'],
+ ['tablero','Tablero del encargado',tablero,'Primero lo vencido, luego lo que está afuera y lo que viene. Un cruce de fechas se ve como dos clips encima.']];
+document.getElementById('laminas').innerHTML=P.map(([id,t,f,d])=>`
+ <section class="lamina" id="${id}-pc"><div class="rotulo"><h2>${t}, computador (1440 px)</h2><p>${d}</p></div><div class="pc-scroll"><div class="pc"><div class="app">${f()}</div></div></div></section>
+ <section class="lamina" id="${id}-cel"><div class="rotulo"><h2>${t}, celular (390 px)</h2></div><div class="cel-zona"><div class="cel"><div class="app">${f()}</div></div></div></section>`).join('');
+document.getElementById('etiquetas').innerHTML=[['disponible','Disponible'],['pendiente','Pendiente'],['aprobado','Aprobado'],['vencido','Vencido'],['devuelto','Devuelto'],['rechazado','Rechazado'],['danado','Dañado'],['ocupado','Ocupado hasta el 20']].map(x=>est(...x)).join('');
+document.querySelectorAll('.app a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+</script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+openapi: 3.1.0
+info:
+  title: API de préstamo de equipos
+  version: 1.0.0
+  description: |
+    Contrato entre `backend/` y `frontend/`. Estado: aprobado el 29/12/2026.
+
+    Convenciones
+    - Todo es JSON en UTF-8 y vive en el mismo origen que la interfaz (sin CORS).
+    - Fechas de préstamo: `AAAA-MM-DD`, sin hora. "Hoy" lo calcula el backend en America/Bogota.
+    - Marcas de tiempo: UTC, formato ISO 8601.
+    - Los campos que el esquema no declara se rechazan con 400 VALIDACION.
+    - Los textos se recortan (trim) antes de validar y se devuelven tal cual: la interfaz los muestra como texto, nunca como HTML.
+    - Sin paginación: ningún requisito la pide y las listas son cortas.
+
+    Sesión y CSRF
+    - La sesión viaja en la cookie `sesion` (HttpOnly, SameSite=Strict, 8 horas).
+    - Toda operación POST, PUT o DELETE con sesión exige el encabezado `X-CSRF-Token`, con el valor `csrfToken` que devuelven `POST /sesion` y `GET /sesion`.
+
+    Estado guardado y estado calculado
+    - `estado` es lo guardado: PENDIENTE, APROBADO, RECHAZADO o DEVUELTO.
+    - `vencido` se calcula al consultar: estado APROBADO y hoy posterior a `fechaDevolucion`. La interfaz muestra "Vencido" cuando es `true`.
+    - Préstamo activo = APROBADO sin devolver, incluidos los futuros y los vencidos.
+
+    Orden de las comprobaciones: sesión (401), CSRF y perfil (403), datos (400), existencia y pertenencia (404), reglas (409).
+
+    Códigos de error (`codigo`), estables
+    | HTTP | Código | Cuándo |
+    |---|---|---|
+    | 400 | VALIDACION | Datos inválidos; `campos` dice cuáles. Incluye la duración máxima (RN-03) |
+    | 401 | CREDENCIALES_INVALIDAS | Correo inexistente, contraseña incorrecta o cuenta inactiva; mismo mensaje |
+    | 401 | NO_AUTENTICADO | Sin sesión o sesión vencida |
+    | 403 | SIN_PERMISO | El perfil no puede usar la operación |
+    | 403 | CSRF_INVALIDO | Falta el token CSRF o no corresponde a la sesión |
+    | 404 | NO_ENCONTRADO | No existe, pertenece a otra persona o el equipo está desactivado para el estudiante |
+    | 409 | LIMITE_PRESTAMOS | RN-02: ya tiene el máximo de préstamos activos |
+    | 409 | PRESTAMO_VENCIDO | RN-04: el estudiante tiene un préstamo vencido |
+    | 409 | FECHAS_CRUZADAS | RN-01: hay un préstamo aprobado del equipo que comparte al menos un día |
+    | 409 | EQUIPO_SIN_DEVOLVER | El equipo tiene un préstamo vencido y no ha vuelto |
+    | 409 | ESTADO_NO_PERMITE | El préstamo ya no está en el estado que la operación necesita |
+    | 409 | SOLICITUD_CADUCADA | Al aprobar, la fecha de devolución pedida ya pasó |
+    | 409 | EQUIPO_CON_DANOS | P1: el equipo volvió con daños y no está habilitado |
+    | 409 | EQUIPO_DESACTIVADO | P1: se intenta aprobar una solicitud de un equipo desactivado |
+    | 409 | EQUIPO_CON_PRESTAMOS | P1: se intenta desactivar un equipo con préstamos por devolver |
+    | 429 | DEMASIADOS_INTENTOS | Límite de intentos de inicio de sesión |
+    | 500 | ERROR_INTERNO | Fallo inesperado, sin detalles técnicos |
+servers:
+  - url: /api
+security:
+  - cookieSesion: []
+tags:
+  - name: Sistema
+  - name: Sesión
+  - name: Catálogo
+    description: Perfil ESTUDIANTE
+  - name: Mis préstamos
+    description: Perfil ESTUDIANTE
+  - name: Administración
+    description: Perfil ENCARGADO
+
+paths:
+  /salud:
+    get:
+      tags: [Sistema]
+      operationId: consultarSalud
+      summary: Comprueba el backend y su conexión con la base
+      security: []
+      responses:
+        '200':
+          description: En servicio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salud' }
+              example: { estado: ok }
+        '503':
+          description: La base de datos no responde
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salud' }
+              example: { estado: sin_base }
+
+  /sesion:
+    post:
+      tags: [Sesión]
+      operationId: iniciarSesion
+      summary: Inicia sesión (HU-001)
+      description: Tras 5 fallos en 15 minutos con el mismo correo y origen responde 429. No exige X-CSRF-Token porque aún no hay sesión; solo acepta application/json.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciales' }
+            example: { correo: estudiante1@example.com, clave: clave-de-ejemplo }
+      responses:
+        '200':
+          description: Sesión creada
+          headers:
+            Set-Cookie:
+              description: Cookie `sesion`, HttpOnly y SameSite=Strict
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+              example: &ejemploSesion
+                usuario: { id: 2, nombre: Estudiante Uno, rol: ESTUDIANTE }
+                csrfToken: ejemplo-de-token-csrf
+                expiraEn: '2027-01-12T22:00:00Z'
+                reglas: { hoy: '2027-01-12', maxDiasPrestamo: 7, maxPrestamosActivos: 3 }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401':
+          description: CREDENCIALES_INVALIDAS
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { codigo: CREDENCIALES_INVALIDAS, mensaje: El correo o la contraseña no son correctos., campos: [], idRastreo: req-1 }
+        '429':
+          description: DEMASIADOS_INTENTOS
+          headers:
+            Retry-After:
+              description: Segundos que faltan para volver a intentar
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { codigo: DEMASIADOS_INTENTOS, mensaje: Demasiados intentos. Espera unos minutos y vuelve a probar., campos: [], idRastreo: req-2 }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+    get:
+      tags: [Sesión]
+      operationId: consultarSesion
+      summary: Devuelve la sesión vigente, el token CSRF y las reglas que muestra la interfaz
+      description: La interfaz la llama al cargar. `reglas` es informativo; quien valida es el backend.
+      responses:
+        '200':
+          description: Sesión vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+              example: *ejemploSesion
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+    delete:
+      tags: [Sesión]
+      operationId: cerrarSesion
+      summary: Cierra la sesión en el servidor y borra la cookie
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204': { description: Sesión cerrada }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /categorias:
+    get:
+      tags: [Catálogo]
+      operationId: listarCategorias
+      summary: Categorías para filtros y formularios, por nombre (ambos perfiles)
+      responses:
+        '200':
+          description: Lista de categorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Categoria' }
+              example:
+                - { id: 1, nombre: Cámaras }
+                - { id: 2, nombre: Trípodes }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /equipos:
+    get:
+      tags: [Catálogo]
+      operationId: listarCatalogo
+      summary: Catálogo de equipos no desactivados, por nombre (HU-002)
+      description: Los filtros se combinan con "y". Sin coincidencias devuelve una lista vacía.
+      parameters:
+        - { name: categoriaId, in: query, required: false, schema: { type: integer, minimum: 1 } }
+        - name: disponible
+          in: query
+          required: false
+          description: Disponible hoy. Sin este filtro se devuelven todos.
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Equipos que cumplen los filtros
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EquipoCatalogo' }
+              example:
+                - { id: 1, codigo: CAM-01, nombre: Cámara de prueba A, categoria: { id: 1, nombre: Cámaras }, disponible: true, conDanos: false, pendientePorDevolver: false, fechasOcupadas: [] }
+                - { id: 2, codigo: CAM-02, nombre: Cámara de prueba B, categoria: { id: 1, nombre: Cámaras }, disponible: false, conDanos: false, pendientePorDevolver: false, fechasOcupadas: [] }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /equipos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Catálogo]
+      operationId: consultarEquipo
+      summary: Detalle con las fechas ocupadas, sin revelar quién lo tiene (HU-002, HU-003)
+      responses:
+        '200':
+          description: Equipo y sus fechas ocupadas desde hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EquipoCatalogo' }
+              example:
+                id: 2
+                codigo: CAM-02
+                nombre: Cámara de prueba B
+                categoria: { id: 1, nombre: Cámaras }
+                disponible: false
+                conDanos: false
+                pendientePorDevolver: false
+                fechasOcupadas:
+                  - { desde: '2027-01-11', hasta: '2027-01-14' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /prestamos:
+    get:
+      tags: [Mis préstamos]
+      operationId: listarMisPrestamos
+      summary: Historial propio, del más reciente al más antiguo (HU-008)
+      responses:
+        '200':
+          description: Solo los préstamos de quien tiene la sesión
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PrestamoPropio' }
+              example:
+                - id: 10
+                  equipo: { id: 2, codigo: CAM-02, nombre: Cámara de prueba B, categoria: { id: 1, nombre: Cámaras } }
+                  fechaInicio: '2027-01-11'
+                  fechaDevolucion: '2027-01-14'
+                  estado: RECHAZADO
+                  vencido: false
+                  motivoRechazo: El equipo estará en mantenimiento.
+                  devueltoEn: null
+                  creadoEn: '2027-01-08T15:00:00Z'
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+    post:
+      tags: [Mis préstamos]
+      operationId: solicitarPrestamo
+      summary: Crea una solicitud PENDIENTE a nombre de quien tiene la sesión (HU-003)
+      description: |
+        Validaciones de fecha (400, con el campo): inicio desde hoy; devolución igual o posterior al inicio; máximo 7 días contando ambos extremos (devolución <= inicio + 6).
+        Reglas (409), en este orden: PRESTAMO_VENCIDO, LIMITE_PRESTAMOS, EQUIPO_CON_DANOS (P1).
+        Un cruce con fechas ocupadas no impide crear la solicitud (S-03): la interfaz lo advierte y el encargado decide.
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaSolicitud' }
+            example: { equipoId: 1, fechaInicio: '2027-01-15', fechaDevolucion: '2027-01-21' }
+      responses:
+        '201':
+          description: Solicitud creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrestamoPropio' }
+              example:
+                id: 11
+                equipo: { id: 1, codigo: CAM-01, nombre: Cámara de prueba A, categoria: { id: 1, nombre: Cámaras } }
+                fechaInicio: '2027-01-15'
+                fechaDevolucion: '2027-01-21'
+                estado: PENDIENTE
+                vencido: false
+                motivoRechazo: null
+                devueltoEn: null
+                creadoEn: '2027-01-12T15:00:00Z'
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: PRESTAMO_VENCIDO, LIMITE_PRESTAMOS o EQUIPO_CON_DANOS
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { codigo: LIMITE_PRESTAMOS, mensaje: Ya tienes 3 préstamos activos. Devuelve uno para solicitar otro., campos: [], idRastreo: req-3 }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /prestamos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Mis préstamos]
+      operationId: consultarMiPrestamo
+      summary: Un préstamo propio; si es de otra persona responde 404 (HU-008)
+      responses:
+        '200':
+          description: Préstamo propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrestamoPropio' }
+              example:
+                id: 9
+                equipo: { id: 3, codigo: TRI-03, nombre: Trípode de prueba A, categoria: { id: 2, nombre: Trípodes } }
+                fechaInicio: '2027-01-04'
+                fechaDevolucion: '2027-01-08'
+                estado: APROBADO
+                vencido: true
+                motivoRechazo: null
+                devueltoEn: null
+                creadoEn: '2027-01-03T15:00:00Z'
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/tablero:
+    get:
+      tags: [Administración]
+      operationId: consultarTablero
+      summary: Préstamos activos, vencidos y equipos disponibles hoy (HU-007)
+      description: Cada cantidad es el largo de su lista. `activos` incluye los vencidos, que también salen en `vencidos`.
+      responses:
+        '200':
+          description: Tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+              example:
+                hoy: '2027-01-12'
+                activos:
+                  - &ejemploAprobado
+                    id: 9
+                    estudiante: { id: 3, nombre: Estudiante Dos }
+                    equipo: { id: 3, codigo: TRI-03, nombre: Trípode de prueba A, categoria: { id: 2, nombre: Trípodes } }
+                    fechaInicio: '2027-01-04'
+                    fechaDevolucion: '2027-01-08'
+                    estado: APROBADO
+                    vencido: true
+                    motivoRechazo: null
+                    devueltoEn: null
+                    estadoEquipo: null
+                    cruce: null
+                    creadoEn: '2027-01-03T15:00:00Z'
+                vencidos:
+                  - *ejemploAprobado
+                disponibles:
+                  - { id: 1, codigo: CAM-01, nombre: Cámara de prueba A, categoria: { id: 1, nombre: Cámaras } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/prestamos:
+    get:
+      tags: [Administración]
+      operationId: listarPrestamos
+      summary: Solicitudes y préstamos de todos los estudiantes (HU-004, HU-005)
+      description: Orden por fecha de inicio y luego por id. Para los vencidos se usa `estado=APROBADO` y el campo `vencido`.
+      parameters:
+        - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoPrestamo' } }
+      responses:
+        '200':
+          description: Préstamos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PrestamoAdmin' }
+              example:
+                - *ejemploAprobado
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/prestamos/{id}/aprobar:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Csrf'
+    post:
+      tags: [Administración]
+      operationId: aprobarPrestamo
+      summary: Aprueba una solicitud PENDIENTE (HU-004)
+      description: |
+        Sin cuerpo. Si responde 409 la solicitud no cambia. Reglas en este orden: ESTADO_NO_PERMITE, SOLICITUD_CADUCADA, EQUIPO_DESACTIVADO (P1), EQUIPO_CON_DANOS (P1), EQUIPO_SIN_DEVOLVER, FECHAS_CRUZADAS, LIMITE_PRESTAMOS.
+      responses:
+        '200':
+          description: Préstamo aprobado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrestamoAdmin' }
+              example:
+                id: 11
+                estudiante: { id: 2, nombre: Estudiante Uno }
+                equipo: { id: 1, codigo: CAM-01, nombre: Cámara de prueba A, categoria: { id: 1, nombre: Cámaras } }
+                fechaInicio: '2027-01-15'
+                fechaDevolucion: '2027-01-21'
+                estado: APROBADO
+                vencido: false
+                motivoRechazo: null
+                devueltoEn: null
+                estadoEquipo: null
+                cruce: null
+                creadoEn: '2027-01-12T15:00:00Z'
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: La solicitud sigue como estaba
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { codigo: FECHAS_CRUZADAS, mensaje: El equipo ya tiene un préstamo aprobado en esas fechas., campos: [], idRastreo: req-4 }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/prestamos/{id}/rechazar:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Csrf'
+    post:
+      tags: [Administración]
+      operationId: rechazarPrestamo
+      summary: Rechaza una solicitud PENDIENTE con motivo obligatorio (HU-004)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Rechazo' }
+            example: { motivo: El equipo estará en mantenimiento. }
+      responses:
+        '200':
+          description: Solicitud rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrestamoAdmin' }
+              example:
+                id: 10
+                estudiante: { id: 2, nombre: Estudiante Uno }
+                equipo: { id: 2, codigo: CAM-02, nombre: Cámara de prueba B, categoria: { id: 1, nombre: Cámaras } }
+                fechaInicio: '2027-01-11'
+                fechaDevolucion: '2027-01-14'
+                estado: RECHAZADO
+                vencido: false
+                motivoRechazo: El equipo estará en mantenimiento.
+                devueltoEn: null
+                estadoEquipo: null
+                cruce: null
+                creadoEn: '2027-01-08T15:00:00Z'
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/EstadoNoPermite' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/prestamos/{id}/devolver:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Csrf'
+    post:
+      tags: [Administración]
+      operationId: devolverPrestamo
+      summary: Registra la devolución de un préstamo APROBADO (HU-005)
+      description: El momento lo pone el backend. Con CON_DANOS el equipo deja de estar disponible (P1, HU-013).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Devolucion' }
+            example: { estadoEquipo: BUENO }
+      responses:
+        '200':
+          description: Devolución registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrestamoAdmin' }
+              example:
+                id: 9
+                estudiante: { id: 3, nombre: Estudiante Dos }
+                equipo: { id: 3, codigo: TRI-03, nombre: Trípode de prueba A, categoria: { id: 2, nombre: Trípodes } }
+                fechaInicio: '2027-01-04'
+                fechaDevolucion: '2027-01-08'
+                estado: DEVUELTO
+                vencido: false
+                motivoRechazo: null
+                devueltoEn: '2027-01-12T16:30:00Z'
+                estadoEquipo: BUENO
+                cruce: null
+                creadoEn: '2027-01-03T15:00:00Z'
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/EstadoNoPermite' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/equipos:
+    get:
+      tags: [Administración]
+      operationId: listarEquiposAdmin
+      summary: Todos los equipos, incluidos los desactivados, por nombre (HU-006)
+      responses:
+        '200':
+          description: Equipos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EquipoAdmin' }
+              example:
+                - { id: 1, codigo: CAM-01, nombre: Cámara de prueba A, categoria: { id: 1, nombre: Cámaras }, activo: true, conDanos: false, disponible: true }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+    post:
+      tags: [Administración]
+      operationId: crearEquipo
+      summary: Crea un equipo activo y sin daños (HU-006)
+      description: Una categoría inexistente responde 400 con el campo `categoriaId`.
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DatosEquipo' }
+            example: { codigo: MIC-12, nombre: Micrófono de prueba A, categoriaId: 3 }
+      responses:
+        '201':
+          description: Equipo creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EquipoAdmin' }
+              example: { id: 12, codigo: MIC-12, nombre: Micrófono de prueba A, categoria: { id: 3, nombre: Micrófonos }, activo: true, conDanos: false, disponible: true }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/equipos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Csrf'
+    put:
+      tags: [Administración]
+      operationId: editarEquipo
+      summary: Cambia nombre y categoría (HU-006)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DatosEquipo' }
+            example: { codigo: MIC-12, nombre: Micrófono de prueba B, categoriaId: 3 }
+      responses:
+        '200':
+          description: Equipo actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EquipoAdmin' }
+              example: { id: 12, codigo: MIC-12, nombre: Micrófono de prueba B, categoria: { id: 3, nombre: Micrófonos }, activo: true, conDanos: false, disponible: true }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/equipos/{id}/desactivar:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Csrf'
+    post:
+      tags: [Administración]
+      operationId: desactivarEquipo
+      summary: Saca el equipo del catálogo y conserva su historial (HU-006)
+      description: Sin cuerpo. Si ya estaba desactivado responde 200 sin cambios.
+      responses:
+        '200':
+          description: Equipo desactivado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EquipoAdmin' }
+              example: { id: 12, codigo: MIC-12, nombre: Micrófono de prueba B, categoria: { id: 3, nombre: Micrófonos }, activo: false, conDanos: false, disponible: false }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: EQUIPO_CON_PRESTAMOS (P1, CA-47)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { codigo: EQUIPO_CON_PRESTAMOS, mensaje: El equipo tiene préstamos por devolver y no se puede desactivar., campos: [], idRastreo: req-5 }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+  /admin/equipos/{id}/habilitar:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Csrf'
+    post:
+      tags: [Administración]
+      operationId: habilitarEquipo
+      summary: P1 - Quita la marca de daños (HU-013, CA-46)
+      description: Sin cuerpo. No reactiva equipos desactivados. Si no tenía daños responde 200 sin cambios.
+      x-prioridad: P1
+      responses:
+        '200':
+          description: Equipo sin marca de daños
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EquipoAdmin' }
+              example: { id: 3, codigo: TRI-03, nombre: Trípode de prueba A, categoria: { id: 2, nombre: Trípodes }, activo: true, conDanos: false, disponible: true }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+
+components:
+  securitySchemes:
+    cookieSesion:
+      type: apiKey
+      in: cookie
+      name: sesion
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    Csrf:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: Valor `csrfToken` de la sesión vigente. Sin él o con otro valor responde 403 CSRF_INVALIDO.
+      schema: { type: string }
+
+  responses:
+    Validacion:
+      description: VALIDACION
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            codigo: VALIDACION
+            mensaje: Revisa los datos marcados.
+            campos:
+              - { campo: fechaDevolucion, mensaje: El préstamo puede durar máximo 7 días. }
+            idRastreo: req-6
+    NoAutenticado:
+      description: NO_AUTENTICADO
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { codigo: NO_AUTENTICADO, mensaje: Inicia sesión para continuar., campos: [], idRastreo: req-7 }
+    Prohibido:
+      description: SIN_PERMISO o CSRF_INVALIDO
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { codigo: SIN_PERMISO, mensaje: Tu perfil no tiene permiso para esta acción., campos: [], idRastreo: req-8 }
+    NoEncontrado:
+      description: NO_ENCONTRADO
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { codigo: NO_ENCONTRADO, mensaje: No encontramos lo que buscas., campos: [], idRastreo: req-9 }
+    EstadoNoPermite:
+      description: ESTADO_NO_PERMITE
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { codigo: ESTADO_NO_PERMITE, mensaje: Este préstamo ya cambió de estado. Actualiza la lista., campos: [], idRastreo: req-10 }
+    ErrorInterno:
+      description: ERROR_INTERNO
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { codigo: ERROR_INTERNO, mensaje: Algo falló de nuestro lado. Inténtalo de nuevo., campos: [], idRastreo: req-11 }
+
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required: [codigo, mensaje, campos, idRastreo]
+      properties:
+        codigo:
+          type: string
+          enum: [VALIDACION, CREDENCIALES_INVALIDAS, NO_AUTENTICADO, SIN_PERMISO, CSRF_INVALIDO, NO_ENCONTRADO, LIMITE_PRESTAMOS, PRESTAMO_VENCIDO, FECHAS_CRUZADAS, EQUIPO_SIN_DEVOLVER, ESTADO_NO_PERMITE, SOLICITUD_CADUCADA, EQUIPO_CON_DANOS, EQUIPO_DESACTIVADO, EQUIPO_CON_PRESTAMOS, DEMASIADOS_INTENTOS, ERROR_INTERNO]
+        mensaje: { type: string, description: Texto en español listo para mostrar }
+        campos:
+          type: array
+          description: Vacío salvo en VALIDACION
+          items:
+            type: object
+            additionalProperties: false
+            required: [campo, mensaje]
+            properties:
+              campo: { type: string }
+              mensaje: { type: string }
+        idRastreo: { type: string, description: Identificador para buscar el fallo en los registros }
+    Salud:
+      type: object
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [ok, sin_base] }
+    Rol:
+      type: string
+      enum: [ESTUDIANTE, ENCARGADO]
+    EstadoPrestamo:
+      type: string
+      enum: [PENDIENTE, APROBADO, RECHAZADO, DEVUELTO]
+    EstadoEquipo:
+      type: string
+      enum: [BUENO, CON_DANOS]
+    Credenciales:
+      type: object
+      additionalProperties: false
+      required: [correo, clave]
+      properties:
+        correo: { type: string, format: email, maxLength: 254 }
+        clave: { type: string, format: password, minLength: 1, maxLength: 128 }
+    Sesion:
+      type: object
+      required: [usuario, csrfToken, expiraEn, reglas]
+      properties:
+        usuario:
+          type: object
+          required: [id, nombre, rol]
+          properties:
+            id: { type: integer }
+            nombre: { type: string }
+            rol: { $ref: '#/components/schemas/Rol' }
+        csrfToken: { type: string }
+        expiraEn: { type: string, format: date-time }
+        reglas:
+          type: object
+          required: [hoy, maxDiasPrestamo, maxPrestamosActivos]
+          properties:
+            hoy: { type: string, format: date }
+            maxDiasPrestamo: { type: integer }
+            maxPrestamosActivos: { type: integer }
+    Categoria:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+    EquipoCatalogo:
+      type: object
+      description: Sirve para la lista y para el detalle
+      required: [id, codigo, nombre, categoria, disponible, conDanos, pendientePorDevolver, fechasOcupadas]
+      properties:
+        id: { type: integer }
+        codigo: { type: string }
+        nombre: { type: string }
+        categoria: { $ref: '#/components/schemas/Categoria' }
+        disponible:
+          type: boolean
+          description: Activo, sin daños, sin préstamo aprobado que incluya hoy y sin préstamo vencido por devolver
+        conDanos: { type: boolean, description: "La interfaz muestra 'Dañado' y bloquea la solicitud" }
+        pendientePorDevolver:
+          type: boolean
+          description: Hay un préstamo vencido; no se sabe cuándo vuelve
+        fechasOcupadas:
+          type: array
+          description: Préstamos aprobados sin devolver, por fecha, ambos extremos incluidos y sin revelar quién lo tiene. Si está vencido, 'hasta' es hoy.
+          items: { $ref: '#/components/schemas/RangoFechas' }
+    EquipoAdmin:
+      type: object
+      required: [id, codigo, nombre, categoria, activo, conDanos, disponible]
+      properties:
+        id: { type: integer }
+        codigo: { type: string }
+        nombre: { type: string }
+        categoria: { $ref: '#/components/schemas/Categoria' }
+        activo: { type: boolean }
+        conDanos: { type: boolean, description: Siempre false si no se construye HU-013 }
+        disponible: { type: boolean }
+    DatosEquipo:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, categoriaId]
+      properties:
+        codigo: { type: string, minLength: 2, maxLength: 20, pattern: '^[A-Za-z0-9-]+$', description: 'Código de inventario. Se guarda en mayúsculas y es único; repetido responde 400 con el campo codigo' }
+        nombre: { type: string, minLength: 1, maxLength: 120 }
+        categoriaId: { type: integer, minimum: 1 }
+    NuevaSolicitud:
+      type: object
+      additionalProperties: false
+      required: [equipoId, fechaInicio, fechaDevolucion]
+      properties:
+        equipoId: { type: integer, minimum: 1, maximum: 2147483647 }
+        fechaInicio: { type: string, format: date }
+        fechaDevolucion: { type: string, format: date }
+    Rechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 500, description: Solo espacios cuenta como vacío }
+    Devolucion:
+      type: object
+      additionalProperties: false
+      required: [estadoEquipo]
+      properties:
+        estadoEquipo: { $ref: '#/components/schemas/EstadoEquipo' }
+    Referencia:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+    EquipoReferencia:
+      type: object
+      required: [id, codigo, nombre, categoria]
+      properties:
+        id: { type: integer }
+        codigo: { type: string }
+        nombre: { type: string }
+        categoria: { $ref: '#/components/schemas/Categoria' }
+    RangoFechas:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta]
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+    PrestamoPropio:
+      type: object
+      required: [id, equipo, fechaInicio, fechaDevolucion, estado, vencido, motivoRechazo, devueltoEn, creadoEn]
+      properties:
+        id: { type: integer }
+        equipo: { $ref: '#/components/schemas/EquipoReferencia' }
+        fechaInicio: { type: string, format: date }
+        fechaDevolucion: { type: string, format: date }
+        estado: { $ref: '#/components/schemas/EstadoPrestamo' }
+        vencido: { type: boolean }
+        motivoRechazo: { type: [string, 'null'] }
+        devueltoEn: { type: [string, 'null'], format: date-time }
+        creadoEn: { type: string, format: date-time }
+    PrestamoAdmin:
+      type: object
+      required: [id, estudiante, equipo, fechaInicio, fechaDevolucion, estado, vencido, motivoRechazo, devueltoEn, estadoEquipo, cruce, creadoEn]
+      properties:
+        id: { type: integer }
+        estudiante: { $ref: '#/components/schemas/Referencia' }
+        equipo: { $ref: '#/components/schemas/EquipoReferencia' }
+        fechaInicio: { type: string, format: date }
+        fechaDevolucion: { type: string, format: date }
+        estado: { $ref: '#/components/schemas/EstadoPrestamo' }
+        vencido: { type: boolean }
+        motivoRechazo: { type: [string, 'null'] }
+        devueltoEn: { type: [string, 'null'], format: date-time }
+        estadoEquipo:
+          description: Cómo llegó el equipo; null mientras no se devuelva
+          oneOf:
+            - { $ref: '#/components/schemas/EstadoEquipo' }
+            - { type: 'null' }
+        cruce:
+          description: Solo en PENDIENTE. Primer préstamo aprobado sin devolver del mismo equipo que comparte días o que está vencido; null si no hay. Es un aviso; la regla se valida al aprobar.
+          oneOf:
+            - { $ref: '#/components/schemas/RangoFechas' }
+            - { type: 'null' }
+        creadoEn: { type: string, format: date-time }
+    Tablero:
+      type: object
+      required: [hoy, activos, vencidos, disponibles]
+      properties:
+        hoy: { type: string, format: date }
+        activos:
+          type: array
+          items: { $ref: '#/components/schemas/PrestamoAdmin' }
+        vencidos:
+          type: array
+          items: { $ref: '#/components/schemas/PrestamoAdmin' }
+        disponibles:
+          type: array
+          items:
+            type: object
+            required: [id, codigo, nombre, categoria]
+            properties:
+              id: { type: integer }
+              codigo: { type: string }
+              nombre: { type: string }
+              categoria: { $ref: '#/components/schemas/Categoria' }
