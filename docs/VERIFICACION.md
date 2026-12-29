@@ -82,7 +82,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 |---|---|---|
 | Media | `npm test` recreaba la base de la demostración, con un corte breve | Corregido: el desarrollo usa su propio proyecto de Docker |
 | Media | Este informe estaba vacío | Corregido |
-| Baja | La copia de requisitos conserva el nombre y el correo del contacto (A-006) | Abierto: el archivo no está en Git; lo tapa la persona a cargo |
+| Baja | La copia de requisitos conservaba el nombre y el correo del contacto (A-006) | Corregido por la persona a cargo; revisado antes de agregarlo a Git |
 
 ## Hallazgos de seguridad
 Resultado: PASS (0 altos, 0 medios, 1 bajo).
