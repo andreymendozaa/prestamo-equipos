@@ -91,7 +91,7 @@ export function Solicitar({ equipo, resumen, alCambiar, alCerrar }: Props) {
     return (
       <div className="enviada">
         <AvisoListo titulo="Solicitud enviada.">
-          Pediste {equipo.nombre} {delAl({ desde: enviada.fechaInicio, hasta: enviada.fechaDevolucion })}. Está pendiente hasta que el encargado la apruebe.
+          Pediste {equipo.nombre} {delAl({ desde: enviada.fechaInicio, hasta: enviada.fechaDevolucion }, hoy)}. Está pendiente hasta que el encargado la apruebe.
         </AvisoListo>
         <div className="acciones"><Link className="btn" to="/mis-prestamos">Ver mis préstamos</Link><Boton onClick={alCerrar}>Cerrar</Boton></div>
       </div>
@@ -110,7 +110,7 @@ export function Solicitar({ equipo, resumen, alCambiar, alCerrar }: Props) {
           <h3>Elige los días</h3>
           <div className="dias-mover">
             <button type="button" aria-label="Dos semanas anteriores" disabled={ventana <= primera} onClick={() => setVentana(sumarDias(ventana, -DIAS_VENTANA))}><ChevronLeft size={20} aria-hidden="true" /></button>
-            <span aria-live="polite">{rango({ desde: ventana, hasta: sumarDias(ventana, DIAS_VENTANA - 1) })}</span>
+            <span aria-live="polite">{rango({ desde: ventana, hasta: sumarDias(ventana, DIAS_VENTANA - 1) }, hoy)}</span>
             <button type="button" aria-label="Dos semanas siguientes" onClick={() => setVentana(sumarDias(ventana, DIAS_VENTANA))}><ChevronRight size={20} aria-hidden="true" /></button>
           </div>
         </div>
@@ -148,7 +148,7 @@ export function Solicitar({ equipo, resumen, alCambiar, alCerrar }: Props) {
             : `Puedes tenerlo hasta ${contarDias(reglas.maxDiasPrestamo)}, contando el inicio y la devolución.`}
         </p>
         {valido && ocupadas.length > 0 && (
-          <Aviso tono="pendiente">El equipo está ocupado {ocupadas.map(delAl).join(' y ')}. Puedes enviar la solicitud, pero no se podrá aprobar mientras se crucen las fechas.</Aviso>
+          <Aviso tono="pendiente">El equipo está ocupado {ocupadas.map((r) => delAl(r, hoy)).join(' y ')}. Puedes enviar la solicitud, pero no se podrá aprobar mientras se crucen las fechas.</Aviso>
         )}
         {equipo.pendientePorDevolver && !ocupadas.length && <Aviso tono="pendiente">Este equipo no ha vuelto a tiempo y no se sabe cuándo regresa.</Aviso>}
         {general && <AvisoError>{general}</AvisoError>}

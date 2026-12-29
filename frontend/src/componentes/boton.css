@@ -3,6 +3,9 @@
 .btn:active { transform: translateY(1px); }
 .btn.principal { background: var(--cinta); border-color: var(--tinta); }
 .btn.principal:hover { background: var(--cinta-hover); }
+/* Acción poco frecuente dentro de una lista: se lee como texto y no compite con la fila. */
+.btn.discreto { padding: 0 var(--e-3); border-color: transparent; background: none; color: var(--tinta-2); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.btn.discreto:hover { background: var(--fondo); color: var(--tinta); }
 .btn.destructivo { color: var(--vencido); border-color: var(--vencido); }
 .btn.destructivo:hover { background: var(--vencido-f); }
 .btn:disabled, .btn:disabled:hover { background: var(--desh-fondo); color: var(--desh-texto); border-color: transparent; cursor: not-allowed; transform: none; }

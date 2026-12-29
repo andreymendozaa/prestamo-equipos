@@ -50,7 +50,7 @@ export function MisPrestamos() {
             {enCurso.map((p) => (
               <li key={p.id} className="fila">
                 <Equipo equipo={p.equipo} nivel="h3" />
-                <div className="dato"><EtiquetaPrestamo prestamo={p} /><p>{rango(fechas(p))}</p></div>
+                <div className="dato"><EtiquetaPrestamo prestamo={p} /><p>{rango(fechas(p), hoy)}</p></div>
                 <Eje desde={desde} hoy={hoy} className="solo-cel" />
                 <Pista desde={desde} hoy={hoy} clips={clipsDe(p, hoy)} descripcion={describir(p, hoy, desde)} />
               </li>
@@ -68,7 +68,7 @@ export function MisPrestamos() {
             {cerrados.map((p) => (
               <li key={p.id} className="fila">
                 <Equipo equipo={p.equipo} nivel="h3" />
-                <div className="dato"><EtiquetaPrestamo prestamo={p} /><p>{rango(fechas(p))}</p></div>
+                <div className="dato"><EtiquetaPrestamo prestamo={p} /><p>{rango(fechas(p), hoy)}</p></div>
                 <p className="cierre preformato">
                   {p.estado === 'RECHAZADO' ? <><b>Motivo:</b> {p.motivoRechazo}</> : p.devueltoEn && `Lo devolviste el ${diaMes(diaDeMarca(p.devueltoEn))}.`}
                 </p>
@@ -89,6 +89,6 @@ function proximaDevolucion(p: PrestamoPropio, hoy: Fecha) {
 
 function describir(p: PrestamoPropio, hoy: Fecha, desde: Fecha) {
   if (p.vencido) return `Debía volver el ${diaMes(p.fechaDevolucion)}, ${contarDias(diferencia(p.fechaDevolucion, hoy))} de atraso.`
-  const texto = `${p.estado === 'PENDIENTE' ? 'Solicitud pendiente' : 'Préstamo aprobado'} ${delAl(fechas(p))}.`
+  const texto = `${p.estado === 'PENDIENTE' ? 'Solicitud pendiente' : 'Préstamo aprobado'} ${delAl(fechas(p), hoy)}.`
   return p.fechaInicio > sumarDias(desde, DIAS_VENTANA - 1) ? `${texto} Empieza después de estas dos semanas.` : texto
 }

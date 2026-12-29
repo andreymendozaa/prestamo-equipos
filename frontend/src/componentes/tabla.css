@@ -8,8 +8,11 @@
 .tabla small { display: block; font: var(--t-apoyo); color: var(--tinta-2); }
 .tabla small.fuerte { color: var(--vencido); font-weight: 700; }
 .tabla .acciones { justify-content: flex-end; flex-wrap: nowrap; gap: var(--e-2); }
+@media (min-width: 761px) {
+  .tabla td:is([data-etiqueta='Código'], [data-etiqueta='Categoría']) { white-space: nowrap; }
+}
 @media (max-width: 1000px) and (min-width: 761px) {
-  .tabla .acciones { flex-wrap: wrap; }
+  .tabla .acciones { flex-wrap: wrap; min-width: 200px; }
 }
 @media (max-width: 760px) {
   .tabla, .tabla tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-3); background: none; border-radius: 0; }
@@ -24,4 +27,5 @@
   .tabla td:empty { display: none; }
   .tabla .acciones { justify-self: stretch; }
   .tabla .acciones .btn { flex: 1; }
+  .tabla .acciones .btn.discreto { flex: none; }
 }

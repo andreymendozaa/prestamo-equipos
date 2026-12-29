@@ -80,7 +80,7 @@ export function Devolver({ prestamos, hoy, alCerrar, alDevolver, alActualizar }:
 
 function situacion(p: PrestamoAdmin, hoy: Fecha) {
   if (p.vencido) return `Debía volver el ${diaMes(p.fechaDevolucion)}: ${contarDias(diferencia(p.fechaDevolucion, hoy))} de atraso.`
-  const periodo = `Préstamo ${delAl({ desde: p.fechaInicio, hasta: p.fechaDevolucion })}.`
+  const periodo = `Préstamo ${delAl({ desde: p.fechaInicio, hasta: p.fechaDevolucion }, hoy)}.`
   if (p.fechaInicio > hoy) return `${periodo} Todavía no empieza: al registrar la devolución, esos días quedan libres.`
   return p.fechaDevolucion > hoy ? `${periodo} Los días que faltan quedan libres.` : periodo
 }

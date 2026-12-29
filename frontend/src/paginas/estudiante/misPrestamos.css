@@ -3,6 +3,8 @@
 .cierre { max-width: 75ch; padding: var(--e-3) 0; }
 @media (max-width: 1080px) and (min-width: 761px) {
   .mis .fila { grid-template-columns: minmax(180px, 1fr) 180px minmax(0, 1.7fr); }
+  .mis .fila > .pista, .mis .fila > .eje { grid-column: 3; grid-row: 1; }
+  .mis .fila.cab { padding-top: 0; }
 }
 @media (max-width: 760px) {
   .mis .fila { grid-template-columns: minmax(0, 1fr); }

@@ -54,7 +54,7 @@ export function Catalogo() {
         <div><h1>Elige un equipo y mira qué días está libre</h1><p>Puedes pedirlo desde hoy y tenerlo hasta {reglas.maxDiasPrestamo} días.</p></div>
         {resumen && <p className="activos">{textoActivos(resumen)}</p>}
       </div>
-      {resumen && <AvisoPrestamos resumen={resumen} />}
+      {resumen && <AvisoPrestamos resumen={resumen} hoy={hoy} />}
       {!resumen && prestamos.error && (
         <Aviso tono="vencido" accion={<Boton onClick={prestamos.reintentar}>Reintentar</Boton>}>No se pudo consultar cuántos préstamos activos tienes.</Aviso>
       )}
@@ -93,7 +93,7 @@ function mensajeVacio(categoria?: string, disponible?: boolean) {
   return `${que}${disponible === undefined ? '' : disponible ? ' disponibles hoy' : ' ocupados o dañados hoy'}.`
 }
 
-function AvisoPrestamos({ resumen }: { resumen: Resumen }) {
+function AvisoPrestamos({ resumen, hoy }: { resumen: Resumen; hoy: Fecha }) {
   const enlace = <Link to="/mis-prestamos">Ver mis préstamos</Link>
   const [vencido] = resumen.vencidos
   if (vencido) return <Aviso tono="vencido" accion={enlace}>Tienes un préstamo vencido: {vencido.equipo.nombre} debía volver el {diaMes(vencido.fechaDevolucion)}. Devuélvelo para poder solicitar otro equipo.</Aviso>
@@ -103,7 +103,7 @@ function AvisoPrestamos({ resumen }: { resumen: Resumen }) {
   return (
     <Aviso tono="pendiente" accion={enlace}>
       {mas.length ? `Tienes ${mas.length + 1} solicitudes pendientes de aprobación.`
-        : `Tu solicitud de ${pendiente.equipo.nombre}, ${delAl({ desde: pendiente.fechaInicio, hasta: pendiente.fechaDevolucion })}, está pendiente de aprobación.`}
+        : `Tu solicitud de ${pendiente.equipo.nombre}, ${delAl({ desde: pendiente.fechaInicio, hasta: pendiente.fechaDevolucion }, hoy)}, está pendiente de aprobación.`}
     </Aviso>
   )
 }
@@ -118,12 +118,12 @@ function EstadoHoy({ equipo, hoy }: { equipo: EquipoCatalogo; hoy: Fecha }) {
   return <Etiqueta tipo="ocupado">{`Ocupado hasta el ${mismoMes ? numeroDia(actual.hasta) : diaMes(actual.hasta).replace(/ de (\p{L}{3})\p{L}*/u, ' $1')}`}</Etiqueta>
 }
 
-function describir(equipo: EquipoCatalogo, desde: Fecha): string {
+function describir(equipo: EquipoCatalogo, desde: Fecha, hoy: Fecha): string {
   if (equipo.conDanos) return 'Fuera de préstamo por daño.'
   const ventana = { desde, hasta: sumarDias(desde, DIAS_VENTANA - 1) }
   const ocupadas = equipo.fechasOcupadas.filter((r) => seCruzan(r, ventana))
-  if (!ocupadas.length) return `Libre del ${rango(ventana)}.`
-  return `Ocupado ${ocupadas.map(delAl).join(' y ')}. ${equipo.pendientePorDevolver ? 'No se sabe cuándo vuelve.' : 'Libre los demás días.'}`
+  if (!ocupadas.length) return `Libre del ${rango(ventana, hoy)}.`
+  return `Ocupado ${ocupadas.map((r) => delAl(r, hoy)).join(' y ')}. ${equipo.pendientePorDevolver ? 'No se sabe cuándo vuelve.' : 'Libre los demás días.'}`
 }
 
 function FilaEquipo({ equipo, desde, hoy, abierto, resumen, alAlternar, alCambiar }: {
@@ -136,7 +136,7 @@ function FilaEquipo({ equipo, desde, hoy, abierto, resumen, alAlternar, alCambia
         <Equipo equipo={equipo} />
         <div className="dato"><EstadoHoy equipo={equipo} hoy={hoy} /></div>
         <Eje desde={desde} hoy={hoy} className="solo-cel" />
-        <Pista desde={desde} hoy={hoy} clips={equipo.conDanos ? [] : equipo.fechasOcupadas.map((r) => ({ ...r, tipo: 'ocupado' }))} descripcion={describir(equipo, desde)} />
+        <Pista desde={desde} hoy={hoy} clips={equipo.conDanos ? [] : equipo.fechasOcupadas.map((r) => ({ ...r, tipo: 'ocupado' }))} descripcion={describir(equipo, desde, hoy)} />
         <div className="derecha">
           <Boton id={`${idPanel}-boton`} disabled={equipo.conDanos} aria-expanded={abierto} aria-controls={abierto ? idPanel : undefined}
             aria-label={`${abierto ? 'Cerrar' : 'Solicitar'} ${equipo.nombre}, ${equipo.codigo}`} onClick={alAlternar}>{abierto ? 'Cerrar' : 'Solicitar'}</Boton>

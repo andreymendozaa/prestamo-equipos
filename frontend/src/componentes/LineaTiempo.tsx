@@ -47,17 +47,20 @@ export function Pista({ desde, hoy, clips, descripcion }: { desde: Fecha; hoy: F
       {visibles.map((c) => {
         const a = Math.max(0, diferencia(desde, c.desde))
         const b = Math.min(DIAS_VENTANA - 1, diferencia(desde, c.hasta))
-        return <span key={`${c.tipo}-${c.desde}-${c.carril}`} className={`clip ${c.tipo}`} style={{ gridColumn: `${a + 1} / ${b + 2}`, gridRow: c.carril }}>{c.texto}</span>
+        // En un clip de un solo día no cabe el nombre: queda en la fila y en `descripcion`.
+        return <span key={`${c.tipo}-${c.desde}-${c.carril}`} className={`clip ${c.tipo}`} style={{ gridColumn: `${a + 1} / ${b + 2}`, gridRow: c.carril }}>{b > a && c.texto}</span>
       })}
     </div>
   )
 }
 
-export function Equipo({ equipo, nivel: Titulo = 'h2', children }: { equipo: EquipoReferencia; nivel?: 'h2' | 'h3'; children?: ReactNode }) {
+/** `compacto`: en pantallas anchas la categoría solo se ve en el icono; el texto sigue para lectores de pantalla. */
+export function Equipo({ equipo, nivel: Titulo = 'h2', compacto = false, children }: { equipo: EquipoReferencia; nivel?: 'h2' | 'h3'; compacto?: boolean; children?: ReactNode }) {
+  const categoria = `, ${equipo.categoria.nombre.toLowerCase()}`
   return (
     <div className="equipo">
       <IconoCategoria nombre={equipo.categoria.nombre} />
-      <div><Titulo className="equipo-nombre">{equipo.nombre}</Titulo><p>{equipo.codigo}, {equipo.categoria.nombre.toLowerCase()}</p>{children}</div>
+      <div><Titulo className="equipo-nombre">{equipo.nombre}</Titulo><p>{compacto ? <>{equipo.codigo}<span className="categoria">{categoria}</span></> : equipo.codigo + categoria}</p>{children}</div>
     </div>
   )
 }

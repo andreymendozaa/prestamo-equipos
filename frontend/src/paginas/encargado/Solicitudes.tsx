@@ -38,7 +38,7 @@ export function Solicitudes() {
   const alDecidir = (p: PrestamoAdmin) => {
     setDecididas((d) => new Set(d).add(p.id))
     setAbierta(null)
-    setListo({ titulo: p.estado === 'APROBADO' ? 'Solicitud aprobada.' : 'Solicitud rechazada.', texto: `${p.equipo.nombre} para ${p.estudiante.nombre}, ${delAl(fechas(p))}.` })
+    setListo({ titulo: p.estado === 'APROBADO' ? 'Solicitud aprobada.' : 'Solicitud rechazada.', texto: `${p.equipo.nombre} para ${p.estudiante.nombre}, ${delAl(fechas(p), hoy)}.` })
     consulta.recargar()
   }
 
@@ -78,7 +78,7 @@ function textoCruce({ cruce }: PrestamoAdmin, aprobados: PrestamoAdmin[], hoy: F
   if (!cruce) return null
   const otro = aprobados.find((a) => a.fechaInicio === cruce.desde)
   if (otro?.vencido) return `El equipo no ha vuelto: lo tiene ${otro.estudiante.nombre} y debía devolverlo el ${diaMes(otro.fechaDevolucion)}, hace ${contarDias(diferencia(otro.fechaDevolucion, hoy))}.`
-  return `Se cruza con un préstamo aprobado ${delAl(cruce)}${otro ? `, de ${otro.estudiante.nombre}` : ''}.`
+  return `Se cruza con un préstamo aprobado ${delAl(cruce, hoy)}${otro ? `, de ${otro.estudiante.nombre}` : ''}.`
 }
 
 function FilaSolicitud({ solicitud: p, aprobados, desde, hoy, abierta, enfocar, alAlternar, alDecidir, alActualizar }: {
@@ -89,7 +89,7 @@ function FilaSolicitud({ solicitud: p, aprobados, desde, hoy, abierta, enfocar, 
   useEffect(() => { if (enfocar) boton.current?.focus() }, [enfocar])
   const cruce = textoCruce(p, aprobados, hoy)
   const clips: Clip[] = [...aprobados.flatMap((a) => clipsDe(a, hoy, a.estudiante.nombre)), ...clipsDe(p, hoy, p.estudiante.nombre)]
-  const descripcion = [`Solicitud de ${p.estudiante.nombre} ${delAl(fechas(p))}.`, ...aprobados.map((a) => `Aprobado a ${a.estudiante.nombre} ${delAl(fechas(a))}.`)].join(' ')
+  const descripcion = [`Solicitud de ${p.estudiante.nombre} ${delAl(fechas(p), hoy)}.`, ...aprobados.map((a) => `Aprobado a ${a.estudiante.nombre} ${delAl(fechas(a), hoy)}.`)].join(' ')
   const visible = seCruzan(fechas(p), { desde, hasta: sumarDias(desde, DIAS_VENTANA - 1) })
   const propia = lunesDe(p.fechaInicio)
   const idPanel = `solicitud-${p.id}`
@@ -99,7 +99,7 @@ function FilaSolicitud({ solicitud: p, aprobados, desde, hoy, abierta, enfocar, 
       <li className={abierta ? 'fila abierta' : 'fila'}>
         <Equipo equipo={p.equipo} />
         <div className="dato pide">
-          <p className="fuerte">{p.estudiante.nombre}</p><p>{rango(fechas(p))}</p>
+          <p className="fuerte">{p.estudiante.nombre}</p><p>{rango(fechas(p), hoy)}</p>
           {cruce && !abierta && <p className="cruce">Se cruza</p>}
         </div>
         <Eje desde={desde} hoy={hoy} className="solo-cel" />
@@ -111,7 +111,7 @@ function FilaSolicitud({ solicitud: p, aprobados, desde, hoy, abierta, enfocar, 
       </li>
       {abierta && (
         <li className="revisar" id={idPanel}>
-          <p>{p.estudiante.nombre} pide {p.equipo.nombre} {delAl(fechas(p))}, {contarDias(diferencia(p.fechaInicio, p.fechaDevolucion) + 1)}.</p>
+          <p>{p.estudiante.nombre} pide {p.equipo.nombre} {delAl(fechas(p), hoy)}, {contarDias(diferencia(p.fechaInicio, p.fechaDevolucion) + 1)}.</p>
           {cruce && <p className="cruce">{cruce}</p>}
           {!visible && <div className="otra-ventana"><Eje desde={propia} hoy={hoy} /><Pista desde={propia} hoy={hoy} clips={clips} descripcion={descripcion} /></div>}
           <Decidir solicitud={p} alDecidir={alDecidir} alActualizar={alActualizar} />
@@ -137,6 +137,7 @@ function Decidir({ solicitud, alDecidir, alActualizar }: { solicitud: PrestamoAd
 }
 
 function Rechazar({ solicitud, alCerrar, alDecidir, alActualizar }: { solicitud: PrestamoAdmin; alCerrar(): void; alDecidir(p: PrestamoAdmin): void; alActualizar(): void }) {
+  const { hoy } = useSesion().reglas
   const [motivo, setMotivo] = useState('')
   const [falta, setFalta] = useState(false)
   const { enviando, error, enviar, limpiarError } = useEnvio()
@@ -152,7 +153,7 @@ function Rechazar({ solicitud, alCerrar, alDecidir, alActualizar }: { solicitud:
   }
   return (
     <Dialogo titulo="Rechazar solicitud" bloqueado={enviando} alCerrar={alCerrar}
-      descripcion={`${solicitud.equipo.nombre} para ${solicitud.estudiante.nombre}, ${delAl(fechas(solicitud))}.`}>
+      descripcion={`${solicitud.equipo.nombre} para ${solicitud.estudiante.nombre}, ${delAl(fechas(solicitud), hoy)}.`}>
       <form onSubmit={alEnviar} noValidate>
         <AreaTexto ref={campo} etiqueta="Motivo" name="motivo" required maxLength={MAX_MOTIVO} ayuda="El estudiante lo verá en sus préstamos."
           value={motivo} error={deCampo} readOnly={enviando} onChange={(e) => { setMotivo(e.target.value); setFalta(false); limpiarError() }} />

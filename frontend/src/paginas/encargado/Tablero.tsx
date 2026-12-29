@@ -54,7 +54,7 @@ export function Tablero() {
           <div className="tablero">
             <Pistas grupos={agrupar(vista, datos)} vista={vista} hoy={datos.hoy} alDevolver={(p) => setDevolver([p])} />
             <div className="lado">
-              <PorDecidir solicitudes={datos.pendientes} />
+              <PorDecidir solicitudes={datos.pendientes} hoy={datos.hoy} />
               <Disponibles equipos={datos.disponibles} />
             </div>
           </div>
@@ -97,8 +97,8 @@ function situacion(p: PrestamoAdmin, hoy: Fecha) {
 
 function describir({ activos, pendientes }: Grupo, hoy: Fecha) {
   const frases = [
-    ...activos.map((p) => p.vencido ? `${p.estudiante.nombre}: debía volver el ${diaMes(p.fechaDevolucion)}, ${situacion(p, hoy)}.` : `${p.estudiante.nombre} ${delAl(fechas(p))}.`),
-    ...pendientes.map((p) => `Solicitud pendiente de ${p.estudiante.nombre} ${delAl(fechas(p))}${p.cruce ? ', se cruza con un préstamo aprobado' : ''}.`),
+    ...activos.map((p) => p.vencido ? `${p.estudiante.nombre}: debía volver el ${diaMes(p.fechaDevolucion)}, ${situacion(p, hoy)}.` : `${p.estudiante.nombre} ${delAl(fechas(p), hoy)}.`),
+    ...pendientes.map((p) => `Solicitud pendiente de ${p.estudiante.nombre} ${delAl(fechas(p), hoy)}${p.cruce ? ', se cruza con un préstamo aprobado' : ''}.`),
   ]
   return frases.join(' ') || 'Sin préstamos ni solicitudes.'
 }
@@ -120,7 +120,7 @@ function Pistas({ grupos, vista, hoy, alDevolver }: { grupos: Grupo[]; vista: Vi
           const vencido = g.activos.find((p) => p.vencido)
           return (
             <li key={g.equipo.id} className="fila">
-              <Equipo equipo={g.equipo}>
+              <Equipo equipo={g.equipo} compacto>
                 {g.activos.map((p) => (
                   <div key={p.id}>
                     <p className={p.vencido ? 'cruce' : 'fuerte'}>{p.estudiante.nombre}, {situacion(p, hoy)}</p>
@@ -145,7 +145,7 @@ function Pistas({ grupos, vista, hoy, alDevolver }: { grupos: Grupo[]; vista: Vi
   )
 }
 
-function PorDecidir({ solicitudes }: { solicitudes: PrestamoAdmin[] }) {
+function PorDecidir({ solicitudes, hoy }: { solicitudes: PrestamoAdmin[]; hoy: Fecha }) {
   return (
     <section aria-labelledby="por-decidir">
       <h2 id="por-decidir">Solicitudes por decidir</h2>
@@ -154,10 +154,10 @@ function PorDecidir({ solicitudes }: { solicitudes: PrestamoAdmin[] }) {
         {solicitudes.slice(0, MAX_LATERAL).map((p) => (
           <li key={p.id}>
             <div className="linea">
-              <div><b>{p.estudiante.nombre}</b><p>{p.equipo.nombre}<br />{rango(fechas(p))}</p></div>
+              <div><b>{p.estudiante.nombre}</b><p>{p.equipo.nombre}<br />{rango(fechas(p), hoy)}</p></div>
               <Link className="btn" to={`/solicitudes?solicitud=${p.id}`} aria-label={`Revisar la solicitud de ${p.estudiante.nombre}, ${p.equipo.nombre}`}>Revisar</Link>
             </div>
-            {p.cruce && <p className="cruce">Se cruza con un préstamo aprobado {delAl(p.cruce)}.</p>}
+            {p.cruce && <p className="cruce">Se cruza con un préstamo aprobado {delAl(p.cruce, hoy)}.</p>}
           </li>
         ))}
       </ul>

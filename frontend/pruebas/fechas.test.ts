@@ -17,11 +17,18 @@ describe('fechas', () => {
     expect(diasDesde(lunesDe(HOY))).toHaveLength(14)
   })
   it('escribe rangos en español', () => {
-    expect(delAl({ desde: '2026-10-19', hasta: '2026-10-23' })).toBe('del 19 al 23 de octubre')
-    expect(rango({ desde: '2026-10-28', hasta: '2026-11-03' })).toBe('28 de octubre al 3 de noviembre')
-    expect(rango({ desde: '2026-12-30', hasta: '2027-01-02' })).toBe('30 de diciembre de 2026 al 2 de enero de 2027')
-    expect(rango({ desde: '2026-10-19', hasta: '2026-10-19' })).toBe('19 de octubre')
+    expect(delAl({ desde: '2026-10-19', hasta: '2026-10-23' }, HOY)).toBe('del 19 al 23 de octubre')
+    expect(rango({ desde: '2026-10-28', hasta: '2026-11-03' }, HOY)).toBe('28 de octubre al 3 de noviembre')
+    expect(rango({ desde: '2026-12-30', hasta: '2027-01-02' }, HOY)).toBe('30 de diciembre al 2 de enero')
+    expect(rango({ desde: '2026-10-19', hasta: '2026-10-19' }, HOY)).toBe('19 de octubre')
     expect(diaCompleto('2026-10-18')).toBe('domingo 18 de octubre')
+  })
+  it('agrega el año solo a 6 meses o más de hoy, antes o después', () => {
+    expect(rango({ desde: '2025-12-30', hasta: '2026-01-02' }, HOY)).toBe('30 de diciembre de 2025 al 2 de enero de 2026')
+    expect(rango({ desde: '2026-03-02', hasta: '2026-03-06' }, HOY)).toBe('2 al 6 de marzo de 2026')
+    expect(rango({ desde: '2027-08-02', hasta: '2027-08-02' }, HOY)).toBe('2 de agosto de 2027')
+    expect(rango({ desde: '2027-07-12', hasta: '2027-07-13' }, HOY)).toBe('12 al 13 de julio')
+    expect(rango({ desde: '2027-07-13', hasta: '2027-07-14' }, HOY)).toBe('13 al 14 de julio de 2027')
   })
   it('compartir un solo día es cruzarse; el día siguiente, no', () => {
     expect(seCruzan({ desde: '2027-01-01', hasta: '2027-01-05' }, { desde: '2027-01-05', hasta: '2027-01-06' })).toBe(true)

@@ -35,6 +35,15 @@
 
 @media (max-width: 1080px) and (min-width: 761px) {
   .fila { grid-template-columns: minmax(180px, 1fr) 176px minmax(0, 1.5fr) 104px; column-gap: var(--e-3); padding: 0 var(--e-4); }
+  .eje i { font-size: .75rem; }
+}
+/* En tableta los 14 días no caben junto a los datos: la pista baja a todo el ancho y los números no se tocan. */
+@media (max-width: 1000px) and (min-width: 761px) {
+  .fila { grid-template-columns: minmax(0, 1fr) 200px 104px; }
+  .fila > .pista, .fila > .eje { grid-column: 1 / -1; grid-row: 2; }
+  .fila > .pista { min-height: 44px; padding: var(--e-2) 0; }
+  .fila > .derecha { grid-column: 3; grid-row: 1; }
+  .fila.cab { padding-top: var(--e-2); }
 }
 @media (max-width: 760px) {
   .lineas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-3); background: none; border-radius: 0; overflow: visible; }

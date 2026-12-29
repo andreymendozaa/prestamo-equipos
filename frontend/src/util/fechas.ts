@@ -34,15 +34,20 @@ export const diaMes = (f: Fecha) => `${partes(f).d} de ${MESES[partes(f).m - 1]}
 /** "domingo 18 de octubre" */
 export const diaCompleto = (f: Fecha) => `${DIAS[diaSemana(f)]} ${diaMes(f)}`
 
-/** "19 al 23 de octubre", "28 de octubre al 3 de noviembre" o "19 de octubre" */
-export function rango({ desde, hasta }: RangoFechas): string {
-  if (desde === hasta) return diaMes(desde)
+/** A menos de 6 meses de hoy, el año se sobreentiende. */
+const DIAS_SIN_ANIO = 183
+const esCercana = (f: Fecha, hoy: Fecha) => Math.abs(diferencia(hoy, f)) < DIAS_SIN_ANIO
+
+/** "19 al 23 de octubre", "30 de diciembre al 2 de enero" o "19 de octubre". Lejos de `hoy` agrega el año. */
+export function rango({ desde, hasta }: RangoFechas, hoy: Fecha): string {
   const [x, y] = [partes(desde), partes(hasta)]
-  if (x.a !== y.a) return `${diaMes(desde)} de ${x.a} al ${diaMes(hasta)} de ${y.a}`
-  return x.m === y.m ? `${x.d} al ${diaMes(hasta)}` : `${diaMes(desde)} al ${diaMes(hasta)}`
+  const conAnio = !esCercana(desde, hoy) || !esCercana(hasta, hoy)
+  if (conAnio && x.a !== y.a) return `${diaMes(desde)} de ${x.a} al ${diaMes(hasta)} de ${y.a}`
+  const texto = desde === hasta ? diaMes(desde) : `${x.m === y.m ? x.d : diaMes(desde)} al ${diaMes(hasta)}`
+  return conAnio ? `${texto} de ${y.a}` : texto
 }
 /** "del 19 al 23 de octubre" */
-export const delAl = (r: RangoFechas) => `del ${rango(r)}`
+export const delAl = (r: RangoFechas, hoy: Fecha) => `del ${rango(r, hoy)}`
 
 export const contarDias = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 

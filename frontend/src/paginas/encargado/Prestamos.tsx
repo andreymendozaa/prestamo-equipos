@@ -43,7 +43,7 @@ export function Prestamos() {
   const columnas: Columna<PrestamoAdmin>[] = [
     { titulo: 'Equipo', tipo: 'titular', celda: (p) => <div>{p.equipo.nombre}<small>{p.equipo.codigo}</small></div> },
     { titulo: 'Estudiante', celda: (p) => <span>{p.estudiante.nombre}</span> },
-    { titulo: 'Fechas', celda: (p) => <span>{rango({ desde: p.fechaInicio, hasta: p.fechaDevolucion })}</span> },
+    { titulo: 'Fechas', celda: (p) => <span>{rango({ desde: p.fechaInicio, hasta: p.fechaDevolucion }, hoy)}</span> },
     { titulo: 'Estado', celda: (p) => <div><EtiquetaPrestamo prestamo={p} /><Detalle prestamo={p} hoy={hoy} /><Impedimento tipo={p.impedimento} /></div> },
     ...(cerrada ? [] : [{
       titulo: 'Acciones', tipo: 'accion' as const,

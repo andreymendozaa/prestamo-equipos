@@ -6,7 +6,8 @@
 .resumen .mal { color: var(--vencido); }
 .resumen .mal span { font-weight: 700; }
 .tablero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--e-6); align-items: start; }
-.tab .fila { grid-template-columns: 240px minmax(0, 1fr) 184px; }
+.tab .fila { grid-template-columns: 304px minmax(0, 1fr) 184px; }
+.tab .fila > .derecha .btn { padding: 0 var(--e-3); }
 .tab .equipo p.fuerte { color: var(--tinta); }
 .tab .equipo p.cruce { color: var(--vencido); }
 .lado { display: grid; gap: 28px; }
@@ -23,13 +24,24 @@
 .lado summary span:last-child { color: var(--tinta); font: 600 1.125rem/1.25 var(--titulos); }
 .lado details ul { padding-bottom: var(--e-3); font-size: .9375rem; }
 .lado details li { padding: 2px 0; }
-@media (max-width: 1240px) {
+/* Fila de 68 px: el código va junto al nombre y la categoría queda en el icono (el texto sigue para lectores de pantalla). */
+@media (min-width: 761px) {
+  .tab .equipo { padding: var(--e-1) 0; }
+  .tab .equipo-nombre { display: inline; }
+  .tab .equipo-nombre + p { display: inline-block; }
+  .tab .equipo-nombre { margin-right: var(--e-2); }
+  .tab .categoria { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 1300px) {
   .tablero { grid-template-columns: minmax(0, 1fr); }
   .lado { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1000px) and (min-width: 761px) {
-  .tab .fila { grid-template-columns: 200px minmax(0, 1fr); padding-bottom: var(--e-2); }
-  .tab .fila > .derecha { grid-column: 2; }
+  .tab .fila { grid-template-columns: 240px minmax(0, 1fr); }
+  .tab .fila > .pista, .tab .fila > .eje { grid-column: 2; grid-row: 1; }
+  .tab .fila > .pista { min-height: 68px; }
+  .tab .fila.cab { padding-top: 0; }
+  .tab .fila > .derecha { grid-column: 2; grid-row: 2; padding-bottom: var(--e-3); }
   .tab .fila > .derecha:empty, .tab .fila.cab > span:last-child { display: none; }
 }
 @media (max-width: 760px) {

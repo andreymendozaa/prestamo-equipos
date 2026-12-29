@@ -53,7 +53,7 @@ export function Equipos() {
               onClick={() => habilitar.enviar(() => habilitarEquipo(e.id), (r) => alGuardar('Equipo habilitado.', `${r.nombre} ya se puede volver a prestar.`))}>Habilitar</Boton>
           )}
           <Boton aria-label={`Editar ${e.nombre}, ${e.codigo}`} onClick={() => setAbierto({ que: 'editar', equipo: e })}>Editar</Boton>
-          {e.activo && <Boton variante="destructivo" aria-label={`Desactivar ${e.nombre}, ${e.codigo}`} onClick={() => setAbierto({ que: 'desactivar', equipo: e })}>Desactivar</Boton>}
+          {e.activo && <Boton variante="discreto" aria-label={`Desactivar ${e.nombre}, ${e.codigo}`} onClick={() => setAbierto({ que: 'desactivar', equipo: e })}>Desactivar</Boton>}
         </div>
       ),
     },

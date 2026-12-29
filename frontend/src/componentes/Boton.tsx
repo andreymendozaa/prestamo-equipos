@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import './boton.css'
 
 interface Props extends ComponentProps<'button'> {
-  variante?: 'principal' | 'secundario' | 'destructivo'
+  variante?: 'principal' | 'secundario' | 'discreto' | 'destructivo'
   /** Bloquea el botón y muestra este texto mientras se envía. */
   enviando?: string | false
 }
