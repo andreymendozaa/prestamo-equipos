@@ -1,0 +1,75 @@
+name: prestamo-equipos
+
+# Arranque: docker compose up
+# Las claves se generan solas la primera vez, dentro del volumen "secretos".
+services:
+  secretos:
+    image: postgres:17.12-alpine
+    entrypoint: ["sh", "/generar-secretos.sh"]
+    network_mode: none
+    volumes:
+      - secretos:/secretos
+      - ./db/generar-secretos.sh:/generar-secretos.sh:ro
+
+  db:
+    image: postgres:17.12-alpine
+    depends_on:
+      secretos: { condition: service_completed_successfully }
+    environment:
+      - POSTGRES_PASSWORD_FILE=/secretos/clave_postgres
+      - TZ=UTC
+    volumes:
+      - secretos:/secretos:ro
+      - datos:/var/lib/postgresql/data
+      - ./db/01-inicio.sql:/docker-entrypoint-initdb.d/01-inicio.sql:ro
+    healthcheck:
+      # Entra como la aplicación y exige btree_gist: una inicialización a medias no pasa por sana.
+      # Por TCP, porque durante la inicialización PostgreSQL solo escucha por socket.
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /secretos/clave_app) psql -h 127.0.0.1 -U prestamos_app -d prestamos -tAc \"SELECT 1 FROM pg_extension WHERE extname = 'btree_gist'\" | grep -q 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    mem_limit: 512m
+    restart: unless-stopped
+
+  app:
+    image: prestamo-equipos-app
+    build: { context: ., target: final }
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      - PUERTO=8080
+      - DB_HOST=db
+      - DB_NOMBRE=prestamos
+      - CARPETA_PUBLICA=/app/publico
+      - LIMITE_PRESTAMOS_ACTIVOS=${LIMITE_PRESTAMOS_ACTIVOS:-3}
+      - ZONA_HORARIA=${ZONA_HORARIA:-America/Bogota}
+      - COOKIE_SEGURA=${COOKIE_SEGURA:-false}
+    volumes:
+      - secretos:/secretos:ro
+    ports:
+      - "127.0.0.1:${PUERTO_APP:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/salud"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # docker compose run --rm pruebas
+  pruebas:
+    profiles: ["pruebas"]
+    build: { context: ., target: pruebas }
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      - DB_HOST=db
+      - DB_NOMBRE=prestamos_pruebas
+    volumes:
+      - secretos:/secretos:ro
+
+volumes:
+  secretos:
+  datos:

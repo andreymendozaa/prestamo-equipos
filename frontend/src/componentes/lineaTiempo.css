@@ -1,0 +1,64 @@
+/* La pieza que une los dos perfiles: cada equipo es una pista y cada préstamo, un clip. */
+.lineas { margin: 0; padding: 0; list-style: none; background: var(--superficie); border-radius: var(--r-panel); overflow: hidden; }
+.fila { display: grid; grid-template-columns: minmax(250px, 1.1fr) 190px minmax(0, 2fr) 112px; column-gap: var(--e-5); align-items: stretch; padding: 0 var(--e-5); border-top: 1px solid var(--linea); }
+.fila > * { align-self: center; min-width: 0; }
+.fila > .pista, .fila > .eje { align-self: stretch; }
+.fila.cab { border-top: 0; font: var(--t-apoyo); color: var(--tinta-2); }
+.fila.abierta { background: #F4F7F8; }
+.fila > .derecha { justify-self: end; }
+.eje, .pista { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); }
+.eje span { display: grid; place-items: center; align-content: center; padding: 6px 0; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.eje i { font-style: normal; }
+.eje b { font: 600 1rem/1.2 var(--titulos); color: var(--tinta); }
+.eje .hoy { background: var(--cinta); color: var(--tinta); }
+.pista { grid-auto-rows: 28px; gap: 4px 0; align-content: center; min-height: 68px; padding: var(--e-3) 0; background: repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px calc(100% / 14)); }
+.pista.con-hoy { background:
+  linear-gradient(var(--cinta-suave), var(--cinta-suave)) calc(100% * var(--hoy) / 13) 0 / calc(100% / 14) 100% no-repeat,
+  repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px calc(100% / 14)); }
+.clip { margin: 0 2px; padding: 0 var(--e-2); border-radius: var(--r-clip); font-size: .875rem; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+.clip.aprobado { background: var(--aprobado); }
+.clip.vencido { background: var(--vencido); margin-right: 0; border-radius: 3px 0 0 3px; }
+.clip.atraso { margin-left: 0; border: 2px solid var(--vencido); border-left: 0; border-radius: 0 3px 3px 0; background: repeating-linear-gradient(135deg, var(--vencido-f) 0 5px, #E9A29B 5px 8px); }
+.clip.pendiente { background: var(--superficie); color: var(--pendiente); border: 2px dashed var(--pendiente); line-height: 24px; font-weight: 700; }
+.clip.ocupado { background: repeating-linear-gradient(135deg, #4A5A64 0 6px, #5C6C76 6px 9px); }
+.equipo { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) 0; }
+.equipo > svg { flex: none; }
+.equipo > div { min-width: 0; overflow-wrap: anywhere; }
+.equipo-nombre { font: var(--t-equipo); }
+.equipo p, .dato p { font: var(--t-apoyo); color: var(--tinta-2); }
+.dato .fuerte { font-weight: 700; color: var(--tinta); }
+.solo-cel { display: none; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px var(--e-5); padding: var(--e-3) var(--e-5); border-top: 1px solid var(--linea); font: var(--t-apoyo); color: var(--tinta-2); }
+.leyenda span { display: flex; align-items: center; gap: var(--e-2); }
+.leyenda .clip { width: 28px; height: 16px; margin: 0; padding: 0; border-radius: 3px; }
+.leyenda .atraso { border-left: 2px solid var(--vencido); }
+
+@media (max-width: 1080px) and (min-width: 761px) {
+  .fila { grid-template-columns: minmax(180px, 1fr) 176px minmax(0, 1.5fr) 104px; column-gap: var(--e-3); padding: 0 var(--e-4); }
+  .eje i { font-size: .75rem; }
+}
+/* En tableta los 14 días no caben junto a los datos: la pista baja a todo el ancho y los números no se tocan. */
+@media (max-width: 1000px) and (min-width: 761px) {
+  .fila { grid-template-columns: minmax(0, 1fr) 200px 104px; }
+  .fila > .pista, .fila > .eje { grid-column: 1 / -1; grid-row: 2; }
+  .fila > .pista { min-height: 44px; padding: var(--e-2) 0; }
+  .fila > .derecha { grid-column: 3; grid-row: 1; }
+  .fila.cab { padding-top: var(--e-2); }
+}
+@media (max-width: 760px) {
+  .lineas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-3); background: none; border-radius: 0; overflow: visible; }
+  .fila { grid-template-columns: minmax(0, 1fr) auto; gap: 10px var(--e-3); padding: 14px; border: 0; border-radius: var(--r-panel); background: var(--superficie); }
+  .fila.abierta { background: var(--superficie); }
+  .fila.cab { display: none; }
+  .equipo { grid-column: 1 / -1; padding: 0; }
+  .fila > .pista { grid-column: 1 / -1; grid-row: 3; min-height: 0; padding: 6px 0; grid-auto-rows: 20px; grid-template-rows: 20px; }
+  .fila > .eje { display: grid; grid-column: 1 / -1; grid-row: 2; margin-bottom: -10px; font-size: .75rem; }
+  .eje.solo-cel span { padding: 3px 0; }
+  .eje.solo-cel i { display: none; }
+  .eje.solo-cel b { font-size: .875rem; }
+  .fila > .pista .clip { margin: 0 1px; padding: 0; font-size: 0; }
+  .fila > .dato { grid-row: 4; grid-column: 1; }
+  .fila > .derecha { grid-row: 4; grid-column: 2; }
+  .solo-cel { display: block; }
+  .leyenda { border: 0; border-radius: var(--r-panel); background: var(--superficie); padding: var(--e-3) 14px; }
+}

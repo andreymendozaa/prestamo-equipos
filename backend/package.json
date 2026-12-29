@@ -1,0 +1,32 @@
+{
+  "name": "prestamo-equipos-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "start": "node src/servidor.ts",
+    "dev": "node scripts/con-base.ts prestamos node --watch src/servidor.ts",
+    "test": "node scripts/con-base.ts prestamos_pruebas vitest run",
+    "test:dominio": "vitest run pruebas/dominio",
+    "carga": "node scripts/con-base.ts prestamos_pruebas node scripts/carga.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.6",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/static": "11.0.0",
+    "@node-rs/argon2": "2.2.2",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

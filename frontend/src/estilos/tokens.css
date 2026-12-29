@@ -1,0 +1,42 @@
+/* Copia de docs/DISENO.md, sección Tokens. */
+:root {
+  /* base */
+  --tinta: #17232B;
+  --tinta-2: #4A5A64;
+  --fondo: #E4E9EB;
+  --superficie: #FFFFFF;
+  --cinta: #FFC72E;
+  --cinta-hover: #FFD562;
+  --cinta-suave: #FFF3CC; /* columna de hoy */
+  --azul: #1A4FA0;
+  --linea: #C9D2D6;
+  --borde: #6B7B85;
+  --nav-2: #C3CED4;
+  --desh-fondo: #D3DADD;
+  --desh-texto: #4A5861;
+  /* estados: texto y fondo */
+  --pendiente: #6A3D9A;  --pendiente-f: #F0E8F8;
+  --aprobado: #1A4FA0;   --aprobado-f: #E1EBF8;
+  --vencido: #A81E1E;    --vencido-f: #FBE4E1;
+  --rechazado: #5F4538;  --rechazado-f: #EFE6E1;
+  --devuelto: #3F4E57;   --devuelto-f: #DDE3E6;
+  --disponible: #14653A; --disponible-f: #DDF1E4;
+  --danado: #8A4300;     --danado-f: #FCE8D2;
+  --error: #A81E1E;
+  /* tipografía */
+  --titulos: "Saira Semi Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
+  --texto: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --t-cifra: 600 2.5rem/1 var(--titulos);
+  --t-pantalla: 600 2rem/1.15 var(--titulos);
+  --t-seccion: 600 1.25rem/1.25 var(--titulos);
+  --t-equipo: 600 1.125rem/1.25 var(--titulos);
+  --t-base: 400 1rem/1.5 var(--texto);
+  --t-apoyo: 400 .875rem/1.43 var(--texto);
+  /* espacio, forma y movimiento */
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px;
+  --e-5: 20px; --e-6: 24px; --e-8: 32px; --e-12: 48px;
+  --r-clip: 3px; --r-control: 5px; --r-panel: 8px;
+  --sombra-dialogo: 0 12px 32px rgba(23, 35, 43, .22);
+  --control: 44px;
+  --mov: 160ms ease-out;
+}

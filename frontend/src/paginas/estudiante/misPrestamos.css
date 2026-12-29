@@ -1,0 +1,15 @@
+.mis .fila { grid-template-columns: minmax(250px, 1.1fr) 200px minmax(0, 2.4fr); }
+.mis .dato { display: grid; justify-items: start; gap: var(--e-1); padding: 10px 0; }
+.cierre { max-width: 75ch; padding: var(--e-3) 0; }
+@media (max-width: 1080px) and (min-width: 761px) {
+  .mis .fila { grid-template-columns: minmax(180px, 1fr) 180px minmax(0, 1.7fr); }
+  .mis .fila > .pista, .mis .fila > .eje { grid-column: 3; grid-row: 1; }
+  .mis .fila.cab { padding-top: 0; }
+}
+@media (max-width: 760px) {
+  .mis .fila { grid-template-columns: minmax(0, 1fr); }
+  .mis .dato { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); padding: 0; }
+  .mis .dato p { color: var(--tinta); }
+  .mis.cerrados .dato { grid-row: 2; }
+  .cierre { grid-row: 3; padding: 0; }
+}

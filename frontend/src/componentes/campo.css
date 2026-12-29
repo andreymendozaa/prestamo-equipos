@@ -1,0 +1,10 @@
+.campo { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.campo label { font-weight: 700; font-size: .9375rem; }
+.campo input, .campo select, .campo textarea { width: 100%; min-width: 0; min-height: 46px; padding: 0 var(--e-3); border: 1.5px solid var(--borde); border-radius: var(--r-control); background: var(--superficie); font-size: 1rem; }
+.campo textarea { padding-block: 10px; min-height: 112px; resize: vertical; }
+.campo :is(input, select, textarea):hover { border-color: var(--tinta); }
+.campo ::placeholder { color: var(--tinta-2); opacity: 1; }
+.campo :is(input, select, textarea):disabled { background: var(--desh-fondo); color: var(--desh-texto); border-color: transparent; }
+.campo small { font: var(--t-apoyo); color: var(--tinta-2); }
+.campo.mal :is(input, select, textarea) { border: 2px solid var(--vencido); }
+.campo.mal small { color: var(--vencido); font-weight: 700; }

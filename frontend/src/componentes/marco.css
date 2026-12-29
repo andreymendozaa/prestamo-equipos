@@ -1,0 +1,33 @@
+.app { display: flex; flex-direction: column; min-height: 100dvh; }
+.app > main { flex: 1; }
+.app > main:focus { outline: none; }
+.saltar { position: absolute; left: var(--e-4); top: -80px; z-index: 5; padding: var(--e-3) var(--e-4); background: var(--superficie); border-radius: var(--r-control); font-weight: 700; }
+.saltar:focus { top: var(--e-2); }
+.barra { display: flex; align-items: center; gap: var(--e-8); min-height: 60px; padding: 0 var(--e-8); background: var(--tinta); color: #fff; }
+.barra :focus-visible, .pie :focus-visible { outline-color: var(--cinta); outline-offset: -4px; }
+.marca { display: flex; align-items: center; gap: 10px; min-height: var(--control); font: 600 1.125rem/1.2 var(--titulos); color: #fff; text-decoration: none; white-space: nowrap; }
+.marca-cinta { stroke: var(--cinta); }
+.barra nav { display: flex; flex: 1; gap: var(--e-1); align-self: stretch; }
+.barra nav a { display: flex; align-items: center; gap: var(--e-2); padding: 0 14px; color: var(--nav-2); text-decoration: none; border-block: 4px solid transparent; }
+.barra nav a > svg { display: none; }
+.barra nav a:hover { color: #fff; }
+.barra nav a[aria-current] { color: #fff; font-weight: 700; border-bottom-color: var(--cinta); }
+.num { min-width: 22px; padding: 0 6px; border-radius: 10px; background: #fff; color: var(--tinta); text-align: center; font-size: .875rem; font-weight: 700; line-height: 20px; }
+.quien { display: flex; align-items: center; gap: var(--e-4); font-size: .9375rem; }
+.quien button { min-height: var(--control); padding: 0 14px; border: 1px solid var(--nav-2); border-radius: var(--r-control); background: none; color: #fff; cursor: pointer; }
+.quien button:hover { border-color: #fff; }
+.pie { display: none; }
+@media (max-width: 1120px) and (min-width: 761px) {
+  .barra { gap: var(--e-3); padding: 0 var(--e-4); }
+  .barra nav a { padding: 0 var(--e-2); }
+  .quien > span { display: none; }
+}
+@media (max-width: 760px) {
+  .barra { justify-content: space-between; min-height: 56px; padding: 0 var(--e-2) 0 var(--e-4); }
+  .barra nav, .quien > span { display: none; }
+  .quien button { border-color: transparent; }
+  .pie { display: flex; position: sticky; bottom: 0; z-index: 4; background: var(--tinta); padding-bottom: env(safe-area-inset-bottom); }
+  .pie a { position: relative; flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: var(--e-2) 2px 10px; border-top: 4px solid transparent; color: var(--nav-2); text-decoration: none; font-size: .8125rem; line-height: 1.4; }
+  .pie a[aria-current] { color: #fff; font-weight: 700; border-top-color: var(--cinta); }
+  .pie .num { position: absolute; top: 2px; left: calc(50% + 8px); }
+}
