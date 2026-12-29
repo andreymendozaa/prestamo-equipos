@@ -12,3 +12,6 @@ crear clave_app 48
 crear clave_demo 12
 chmod 755 /secretos
 chmod 444 /secretos/*
+# La clave de administrador solo la lee PostgreSQL; la aplicación no la necesita.
+chown postgres /secretos/clave_postgres
+chmod 400 /secretos/clave_postgres

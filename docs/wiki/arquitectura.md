@@ -68,7 +68,7 @@ RN-02 no lleva restricción en la base porque su límite es configurable. Se cue
 2. `db` arranca, crea el rol y las bases, y queda `healthy`.
 3. `app` aplica las migraciones pendientes, carga la semilla si la base está vacía y abre el puerto 8080.
 
-Los archivos de claves deben poder leerlos el usuario `postgres` y el usuario `node`: el volumen solo se monta en esos servicios.
+`clave_app` y `clave_demo` las leen los usuarios `postgres` y `node`. `clave_postgres`, la de administrador, solo la lee `postgres`. El volumen se monta únicamente en esos servicios.
 
 `app` y `db` usan `restart: unless-stopped`, y `app` usa `init: true`. CAP-03 se comprueba terminando el proceso dentro del contenedor (`docker compose exec app kill 1`): `docker stop` o `docker kill` cuentan como parada manual y no lo reinician.
 
