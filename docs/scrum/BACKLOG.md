@@ -204,7 +204,7 @@ Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero q
 | TEC-03 | Pipeline y controles que bloquean | Pendiente |
 | TEC-04 | Reglas del agente y permisos mínimos | Pendiente |
 | TEC-05 | Wiki con una página por regla | Pendiente |
-| TEC-06 | Capas del backend sin atajos | Pendiente |
+| TEC-06 | Capas del backend sin atajos | En validación |
 | TEC-07 | Documentos al día, verificación y versión | Pendiente |
 
 ### TEC-01 — Bitácora
