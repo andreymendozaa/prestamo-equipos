@@ -1,0 +1,49 @@
+# Repite en una máquina limpia lo mismo que se ejecuta en local. Ningún paso puede fallar sin detenerlo.
+# El mismo recorrido para GitHub está en .github/workflows/ci.yml.
+stages: [revision, calidad]
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+    - if: $CI_COMMIT_BRANCH =~ /^(main|develop|feature\/.+)$/
+
+default:
+  interruptible: true
+
+revision:
+  stage: revision
+  image:
+    name: alpine/git:v2.49.1
+    entrypoint: [""]
+  script:
+    - sh scripts/revisar-secretos.sh
+    - sh scripts/revisar-docs.sh
+
+backend:
+  stage: calidad
+  image: node:24.24-alpine
+  services:
+    - name: postgres:17.12-alpine
+      alias: db
+  variables:
+    POSTGRES_HOST_AUTH_METHOD: trust # base vacía que vive lo que dura el paso
+    DB_HOST: db
+  script:
+    - sh scripts/preparar-base-ci.sh
+    - cd backend
+    - npm ci --no-audit --no-fund
+    - npm run lint
+    - npm run typecheck
+    - npm test
+    - npm audit --omit=dev --audit-level=high
+
+frontend:
+  stage: calidad
+  image: node:24.24-alpine
+  script:
+    - cd frontend
+    - npm ci --no-audit --no-fund
+    - npm run lint
+    - npm test
+    - npm run build # incluye la revisión de tipos
+    - npm audit --omit=dev --audit-level=high
