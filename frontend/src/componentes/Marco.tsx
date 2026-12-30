@@ -1,10 +1,10 @@
 import { ChartNoAxesGantt, Clock, ClipboardList, Package } from 'lucide-react'
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { aErrorApi } from '../api/cliente.ts'
-import { listarPrestamos } from '../api/servicios.ts'
 import type { Rol } from '../api/tipos.ts'
 import { inicioDe, useAcceso, useSesion } from '../sesion/sesion.ts'
+import { ContextoConteo } from './conteo.ts'
 import { AvisoError } from './Estados.tsx'
 import { Marca } from './Iconos.tsx'
 import './marco.css'
@@ -21,24 +21,6 @@ const MENU = {
     { ruta: '/equipos', texto: 'Equipos', Icono: Package },
   ],
 } satisfies Record<Rol, unknown>
-
-const ContextoConteo = createContext<{ conocido: boolean; fijar(n: number): void }>({ conocido: false, fijar: () => {} })
-/** Muestra en el menú cuántas solicitudes hay por atender, con el dato que la pantalla ya consultó. */
-export function useConteo(n: number | undefined) {
-  const { fijar } = useContext(ContextoConteo)
-  useEffect(() => { if (n !== undefined) fijar(n) }, [n, fijar])
-}
-/** Para la pantalla que no recibe las solicitudes: las consulta solo si ninguna otra lo hizo antes. */
-export function useConteoDeRespaldo() {
-  const { conocido, fijar } = useContext(ContextoConteo)
-  useEffect(() => {
-    if (conocido) return
-    const control = new AbortController()
-    // Es un dato de apoyo del menú: si falla, no se muestra el número.
-    listarPrestamos('PENDIENTE', control.signal).then((l) => { if (!control.signal.aborted) fijar(l.length) }, () => {})
-    return () => control.abort()
-  }, [conocido, fijar])
-}
 
 /** Barra superior, contenido y, en celular, barra inferior fija. */
 export function Marco() {

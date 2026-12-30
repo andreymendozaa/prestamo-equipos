@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { delAl, diaCompleto, diaDeMarca, diasDesde, diferencia, lunesDe, rango, seCruzan, sumarDias } from '../src/util/fechas.ts'
-import { validarFechas } from '../src/paginas/estudiante/Solicitar.tsx'
+import { validarFechas } from '../src/paginas/estudiante/validarFechas.ts'
 import { HOY } from './ejemplos.ts'
 
 describe('fechas', () => {

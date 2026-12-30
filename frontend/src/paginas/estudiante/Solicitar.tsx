@@ -3,28 +3,14 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { aErrorApi } from '../../api/cliente.ts'
 import { solicitarPrestamo } from '../../api/servicios.ts'
-import type { EquipoCatalogo, Fecha, PrestamoPropio, Reglas } from '../../api/tipos.ts'
+import type { EquipoCatalogo, Fecha, PrestamoPropio } from '../../api/tipos.ts'
 import { Boton } from '../../componentes/Boton.tsx'
 import { Campo } from '../../componentes/Campo.tsx'
 import { Aviso, AvisoError, AvisoListo } from '../../componentes/Estados.tsx'
 import { useSesion } from '../../sesion/sesion.ts'
-import { DIAS_VENTANA, LETRAS_DIA, contarDias, delAl, diaCompleto, diaMes, diasDesde, diferencia, incluye, lunesDe, numeroDia, rango, seCruzan, sumarDias } from '../../util/fechas.ts'
+import { DIAS_VENTANA, LETRAS_DIA, contarDias, delAl, diaCompleto, diasDesde, diferencia, incluye, lunesDe, numeroDia, rango, seCruzan, sumarDias } from '../../util/fechas.ts'
 import { textoLimite, type Resumen } from './resumen.ts'
-
-type Errores = Partial<Record<'fechaInicio' | 'fechaDevolucion', string>>
-
-/** Anticipa los errores de fecha junto al campo. El backend vuelve a validar todo. */
-export function validarFechas(inicio: Fecha, devolucion: Fecha, { hoy, maxDiasPrestamo }: Reglas): Errores {
-  const e: Errores = {}
-  if (!inicio) e.fechaInicio = 'Elige la fecha de inicio.'
-  else if (inicio < hoy) e.fechaInicio = `El inicio no puede ser en el pasado. Elige desde hoy, ${diaMes(hoy)}.`
-  if (!devolucion) e.fechaDevolucion = 'Elige la fecha de devolución.'
-  else if (inicio && devolucion < inicio) e.fechaDevolucion = `La devolución no puede ser antes del inicio. Elige desde el ${diaMes(inicio)}.`
-  else if (inicio && inicio >= hoy && diferencia(inicio, devolucion) >= maxDiasPrestamo) {
-    e.fechaDevolucion = `El préstamo dura máximo ${maxDiasPrestamo} días. Elige hasta el ${diaMes(sumarDias(inicio, maxDiasPrestamo - 1))}.`
-  }
-  return e
-}
+import { validarFechas, type Errores } from './validarFechas.ts'
 
 interface Props { equipo: EquipoCatalogo; resumen?: Resumen; alCambiar(): void; alCerrar(): void }
 
