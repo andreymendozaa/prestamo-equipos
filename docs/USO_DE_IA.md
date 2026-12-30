@@ -39,6 +39,7 @@ Los papeles salen del plugin [agente-dev](https://github.com/andreymendozaa/agen
 | 2026-12-29 | Publicar los repositorios como públicos | **Corrigió a la IA**, que los iba a crear privados |
 | 2026-12-29 | Mantenerlos públicos: el documento es inventado, para practicar | La IA recomendó ponerlos en privado |
 | 2026-12-30 | Completar controles y trazabilidad en la versión 1.1 | Revisión interna de la versión 1.0 |
+| 2026-12-30 | Tapar en la bitácora el nombre del contacto y rehacer los commits locales, aún sin publicar | La revisión de seguridad de la IA lo encontró; la regla de no reescribir historial exigía que lo decidiera una persona |
 
 ## Qué generó la IA y cómo se comprobó
 Todo el código, las pruebas y la documentación los escribió Claude Code con el plugin agente-dev. Ningún agente aprobó su propio trabajo.
