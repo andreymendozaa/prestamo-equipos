@@ -1,4 +1,4 @@
-import { listarEquipos, type EquipoConPrestamos } from '../datos/equipos.ts'
+import { listarCategorias, listarEquipos, type EquipoConPrestamos } from '../datos/equipos.ts'
 import { ErrorNegocio } from '../dominio/errores.ts'
 import { calcularDisponibilidad } from '../dominio/prestamos.ts'
 import type { Contexto } from './contexto.ts'
@@ -8,9 +8,17 @@ function comoCatalogo(e: EquipoConPrestamos, hoy: string) {
   return { id, codigo, nombre, categoria, conDanos, ...calcularDisponibilidad(e, e.aprobados, hoy) }
 }
 
-export async function consultarCatalogo({ pool, reloj }: Contexto, filtro: { categoriaId?: number | undefined; disponible?: boolean | undefined }) {
+export const consultarCategorias = ({ pool }: Contexto) => listarCategorias(pool)
+
+interface FiltroCatalogo {
+  categoriaId?: number | undefined
+  disponible?: boolean | undefined
+}
+
+export async function consultarCatalogo({ pool, reloj }: Contexto, filtro: FiltroCatalogo) {
   const hoy = reloj.hoy()
-  const equipos = await listarEquipos(pool, { soloActivos: true, ...(filtro.categoriaId !== undefined && { categoriaId: filtro.categoriaId }) })
+  const porCategoria = filtro.categoriaId === undefined ? {} : { categoriaId: filtro.categoriaId }
+  const equipos = await listarEquipos(pool, { soloActivos: true, ...porCategoria })
   const catalogo = equipos.map((e) => comoCatalogo(e, hoy))
   return filtro.disponible === undefined ? catalogo : catalogo.filter((e) => e.disponible === filtro.disponible)
 }

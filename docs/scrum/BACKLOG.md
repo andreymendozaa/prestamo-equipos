@@ -194,6 +194,47 @@ Decididos por la persona a cargo el 29/12/2026: límite de 3 (CAP-01), RN-05 no 
 - Flujo principal: HU-011 (base) → HU-001 → HU-006 → HU-002 → HU-003 → HU-004 → HU-005 → HU-007 → HU-008. HU-009 y HU-010 avanzan con cada una; HU-012 cierra.
 - P0 reúne 12 de 13 historias, sin margen de recorte dentro del documento. No hay una medición que confirme que cabe en las 2 horas de REQ-001:47. Si falta tiempo, se aplaza primero HU-013 y se declara en el informe.
 
+## Tareas técnicas de la versión 1.1
+Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero que faltaban controles automáticos y trazabilidad. Estas tareas no agregan funciones ni cambian reglas de negocio. Cada una tiene su rama `feature/TEC-NN-nombre` y se integra en `develop`.
+
+| Tarea | Para qué | Estado |
+|---|---|---|
+| TEC-01 | Bitácora de las conversaciones con los agentes | Completada |
+| TEC-02 | Análisis estático en backend y frontend | Completada |
+| TEC-03 | Pipeline y controles que bloquean | En validación: falta verlo correr en los servidores (CA-52) |
+| TEC-04 | Reglas del agente y permisos mínimos | Completada |
+| TEC-05 | Wiki con una página por regla | Completada |
+| TEC-06 | Capas del backend sin atajos | Completada |
+| TEC-07 | Documentos al día, verificación y versión | Completada |
+
+Evidencia de cada criterio en [VERIFICACION.md](../VERIFICACION.md#criterios-de-la-versión-11).
+
+### TEC-01 — Bitácora
+- CA-49: Dada la carpeta `docs/bitacora/`, cuando se abre su índice, entonces enlaza una conversación por tarea con los pedidos de la persona, los encargos y las entregas.
+- CA-50: Dada la bitácora, cuando se buscan claves, correos reales y direcciones internas, entonces no aparece ninguna.
+
+### TEC-02 — Análisis estático
+- CA-51: Dados `backend/` y `frontend/`, cuando se ejecuta `npm run lint`, entonces termina sin errores ni avisos; un aviso hace fallar el comando.
+
+### TEC-03 — Pipeline y controles
+- CA-52: Dado un cambio publicado en GitLab o GitHub, cuando corre el pipeline, entonces revisa secretos y documentos, analiza, compila y prueba backend (con PostgreSQL) y frontend.
+- CA-53: Dado un secreto, un enlace roto, una regla sin página o una prueba en rojo, cuando corre su control, entonces termina con error y detiene el pipeline.
+- CA-54: Dada una copia recién clonada, cuando se sigue el README, entonces queda activo el control previo a cada commit.
+
+### TEC-04 — Reglas del agente
+- CA-55: Dado `AGENTS.md`, cuando lo lee un agente nuevo, entonces encuentra las reglas propias del proyecto, los comandos probados y el enlace a la wiki.
+- CA-56: Dada la configuración del agente, cuando intenta leer un `.env`, saltarse los controles o forzar una publicación, entonces está denegado.
+
+### TEC-05 — Wiki por regla
+- CA-57: Dadas las reglas de negocio de la matriz, cuando se abre `docs/wiki/reglas/`, entonces cada una tiene su página con fuente, valores límite, código, pruebas y enlaces a las relacionadas.
+
+### TEC-06 — Capas
+- CA-58: Dado `backend/src`, cuando se revisan las importaciones, entonces `http` no usa `datos` y solo `datos` conoce el conector de PostgreSQL; una prueba lo comprueba.
+
+### TEC-07 — Cierre
+- CA-59: Dada una copia limpia, cuando se siguen solo las instrucciones del README, entonces la aplicación arranca, el flujo principal funciona y todas las pruebas pasan.
+- CA-60: Dada la rama `main`, cuando se consultan sus etiquetas, entonces la versión entregada tiene una etiqueta `vMAYOR.MENOR.PARCHE`.
+
 ## Preguntas abiertas
 | # | Pregunta | Por qué importa | Supuesto mientras se responde |
 |---|---|---|---|

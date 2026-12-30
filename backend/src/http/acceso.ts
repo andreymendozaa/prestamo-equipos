@@ -1,8 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ServicioSesion } from '../casos/sesion.ts'
-import type { SesionGuardada } from '../datos/sesiones.ts'
-import type { Rol } from '../datos/usuarios.ts'
+import type { Rol, SesionGuardada } from '../dominio/acceso.ts'
 import { ErrorNegocio } from '../dominio/errores.ts'
 
 export const COOKIE = 'sesion'

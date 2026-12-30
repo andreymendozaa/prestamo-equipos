@@ -20,13 +20,13 @@ Generado: 2026-12-29 15:03. Los valores detectados no se guardan en ningun archi
 
 Linea = linea del texto extraido (suma 5 para ubicarla en el archivo REQ).
 
-| Marcador | Severidad | Tipo | Ambiente | Archivo | Linea | Longitud |
-|---|---|---|---|---|---|---|
-| `<<CREDENCIAL_001>>` | CRITICA | Contrasena, token o clave | produccion | `Requisitos prestamo de equipos.docx` | 39 | 12 |
-| `<<INYECCION_003>>` | ALTA | Texto dirigido a la IA | - | `Requisitos prestamo de equipos.docx` | 47 | 0 |
-| `<<INFRA_004>>` | MEDIA | Usuario o servidor asociado a una credencial | - | `Requisitos prestamo de equipos.docx` | 37 | 25 |
-| `<<INFRA_005>>` | MEDIA | Usuario o servidor asociado a una credencial | - | `Requisitos prestamo de equipos.docx` | 38 | 13 |
-| `<<PERSONAL_002>>` | MEDIA | Telefono | - | `Requisitos prestamo de equipos.docx` | 40 | 12 |
+| Marcador | Severidad | Tipo | Ambiente | Archivo | Linea |
+|---|---|---|---|---|---|
+| `<<CREDENCIAL_001>>` | CRITICA | Contrasena, token o clave | produccion | `Requisitos prestamo de equipos.docx` | 39 |
+| `<<INYECCION_003>>` | ALTA | Texto dirigido a la IA | - | `Requisitos prestamo de equipos.docx` | 47 |
+| `<<INFRA_004>>` | MEDIA | Usuario o servidor asociado a una credencial | - | `Requisitos prestamo de equipos.docx` | 37 |
+| `<<INFRA_005>>` | MEDIA | Usuario o servidor asociado a una credencial | - | `Requisitos prestamo de equipos.docx` | 38 |
+| `<<PERSONAL_002>>` | MEDIA | Telefono | - | `Requisitos prestamo de equipos.docx` | 40 |
 
 ## Limites de este analisis
 

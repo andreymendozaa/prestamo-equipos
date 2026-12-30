@@ -35,6 +35,8 @@ services:
   app:
     image: prestamo-equipos-app
     build: { context: ., target: final }
+    # Construye siempre: si no, un equipo con la imagen de otra versión arrancaría esa sin avisar.
+    pull_policy: build
     init: true
     depends_on:
       db: { condition: service_healthy }

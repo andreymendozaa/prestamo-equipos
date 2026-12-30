@@ -18,6 +18,8 @@ El backend tiene cuatro capas y las dependencias van hacia adentro:
 - `datos`: SQL.
 - `dominio`: funciones puras (duración, vencido, límite). No conoce Fastify ni PostgreSQL.
 
+`http` nunca usa `datos` y solo `datos` conoce el conector `pg`: los rechazos de la base salen de ahí como el nombre de la restricción (`restriccionViolada`). Lo comprueba `backend/pruebas/dominio/capas.test.ts` (CA-58).
+
 `crearApp({ config, reloj, pool })` recibe el reloj. Las pruebas fijan "hoy" sin variables de entorno, y ninguna consulta usa `CURRENT_DATE`: siempre recibe la fecha como parámetro. En producción, el reloj calcula el día en `ZONA_HORARIA` (America/Bogota).
 
 ## Modelo de datos
@@ -40,8 +42,8 @@ erDiagram
 ### Dónde chocan dos personas
 | Choque | Protección |
 |---|---|
-| Dos aprobaciones del mismo equipo (RN-01) | Restricción de exclusión. Su error (SQLSTATE 23P01) se traduce a 409 FECHAS_CRUZADAS |
-| Dos aprobaciones del mismo estudiante con un solo cupo (RN-02) | Se bloquea la fila del estudiante antes de contar |
+| Dos aprobaciones del mismo equipo ([RN-01](reglas/RN-01-sin-cruces.md)) | Restricción de exclusión. Su error (SQLSTATE 23P01) se traduce a 409 FECHAS_CRUZADAS |
+| Dos aprobaciones del mismo estudiante con un solo cupo ([RN-02](reglas/RN-02-limite-de-activos.md)) | Se bloquea la fila del estudiante antes de contar |
 | Dos decisiones de la misma solicitud | Se bloquea el préstamo y se vuelve a leer su estado; la segunda recibe 409 |
 | Aprobar un equipo vencido sin devolver (S-04) | Consulta con la fila del equipo bloqueada. La exclusión no lo cubre, porque las fechas viejas ya no se cruzan |
 | Aprobar mientras se desactiva el equipo (P1) | Ambas operaciones bloquean la fila del equipo |
@@ -56,7 +58,7 @@ RN-02 no lleva restricción en la base porque su límite es configurable. Se cue
 - **Sesión:** identificador aleatorio de 32 bytes en cookie HttpOnly y SameSite=Strict. En la base queda solo su SHA-256. Vence a las 8 horas y se borra al salir. No hay clave de firma que guardar.
 - **CSRF:** SameSite=Strict más `X-CSRF-Token` propio de cada sesión en toda escritura. El inicio de sesión solo acepta `application/json`.
 - **Cookie `Secure`:** `COOKIE_SEGURA`, en `false` para `http://localhost`. Debe ser `true` si se publica con HTTPS.
-- **Permisos:** cada ruta declara su perfil. Si una ruta no lo declara, la aplicación no arranca.
+- **Permisos** ([RF-01](reglas/RF-01-permisos-por-perfil.md)): cada ruta declara su perfil. Si una ruta no lo declara, la aplicación no arranca.
 - **Datos ajenos:** la consulta filtra por el dueño; ajeno e inexistente responden el mismo 404.
 - **Catálogo:** muestra las fechas ocupadas, nunca quién tiene el equipo.
 - **Textos libres:** React los escapa; se prohíbe `dangerouslySetInnerHTML`. Helmet añade una política de contenido limitada al propio origen; en HTTP local se desactivan HSTS y `upgrade-insecure-requests`.

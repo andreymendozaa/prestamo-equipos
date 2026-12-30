@@ -1,9 +1,8 @@
-import pg from 'pg'
-import { enTransaccion, type Conexion } from '../datos/base.ts'
+import { enTransaccion, restriccionViolada, type Conexion } from '../datos/base.ts'
 import * as datos from '../datos/equipos.ts'
 import { registrarMovimiento, type AccionEquipo } from '../datos/movimientos.ts'
 import { aprobadosDelEquipo } from '../datos/prestamos.ts'
-import { ErrorNegocio } from '../dominio/errores.ts'
+import { ErrorNegocio, type CampoInvalido } from '../dominio/errores.ts'
 import { calcularDisponibilidad } from '../dominio/prestamos.ts'
 import type { Contexto } from './contexto.ts'
 
@@ -22,15 +21,18 @@ async function leer(c: Conexion, hoy: string, id: number) {
   return comoAdmin(equipo!, hoy)
 }
 
+const CAMPO_POR_RESTRICCION: Record<string, CampoInvalido> = {
+  equipos_codigo: { campo: 'codigo', mensaje: 'Ya hay un equipo con este código.' },
+  equipos_categoria_id_fkey: { campo: 'categoriaId', mensaje: 'La categoría no existe.' },
+}
+
 /** La base decide si el código es único y si la categoría existe; aquí se traduce al campo del formulario. */
 async function conCamposTraducidos<T>(trabajo: Promise<T>): Promise<T> {
   try {
     return await trabajo
   } catch (e) {
-    const restriccion = e instanceof pg.DatabaseError ? `${e.code} ${e.constraint}` : ''
-    if (restriccion === '23505 equipos_codigo') throw new ErrorNegocio('VALIDACION', { campos: [{ campo: 'codigo', mensaje: 'Ya hay un equipo con este código.' }] })
-    if (restriccion === '23503 equipos_categoria_id_fkey') throw new ErrorNegocio('VALIDACION', { campos: [{ campo: 'categoriaId', mensaje: 'La categoría no existe.' }] })
-    throw e
+    const campo = CAMPO_POR_RESTRICCION[restriccionViolada(e) ?? '']
+    throw campo ? new ErrorNegocio('VALIDACION', { campos: [campo] }) : e
   }
 }
 
@@ -45,7 +47,13 @@ export function crear({ pool, reloj }: Contexto, actorId: number, d: datos.Datos
 }
 
 /** Bloquea el equipo, aplica el cambio y lo registra solo si hubo cambio. */
-function cambiar({ pool, reloj }: Contexto, actorId: number, id: number, accion: AccionEquipo, aplicar: (c: Conexion, actual: { activo: boolean; conDanos: boolean }) => Promise<boolean>) {
+function cambiar(
+  { pool, reloj }: Contexto,
+  actorId: number,
+  id: number,
+  accion: AccionEquipo,
+  aplicar: (c: Conexion, actual: { activo: boolean; conDanos: boolean }) => Promise<boolean>,
+) {
   return enTransaccion(pool, async (c) => {
     const actual = await datos.bloquearEquipo(c, id)
     if (!actual) throw new ErrorNegocio('NO_ENCONTRADO')
@@ -54,7 +62,8 @@ function cambiar({ pool, reloj }: Contexto, actorId: number, id: number, accion:
   })
 }
 
-export const editar = (ctx: Contexto, actorId: number, id: number, d: datos.DatosEquipo) => conCamposTraducidos(cambiar(ctx, actorId, id, 'EDITAR', (c) => datos.actualizarEquipo(c, id, d)))
+export const editar = (ctx: Contexto, actorId: number, id: number, d: datos.DatosEquipo) =>
+  conCamposTraducidos(cambiar(ctx, actorId, id, 'EDITAR', (c) => datos.actualizarEquipo(c, id, d)))
 
 export const desactivar = (ctx: Contexto, actorId: number, id: number) =>
   cambiar(ctx, actorId, id, 'DESACTIVAR', async (c, { activo }) => {

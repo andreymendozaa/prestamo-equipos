@@ -1,5 +1,4 @@
-import pg from 'pg'
-import { enTransaccion, type Conexion } from '../datos/base.ts'
+import { enTransaccion, restriccionViolada, type Conexion } from '../datos/base.ts'
 import { bloquearEquipo, marcarDanos } from '../datos/equipos.ts'
 import { registrarMovimiento } from '../datos/movimientos.ts'
 import * as datos from '../datos/prestamos.ts'
@@ -25,8 +24,8 @@ export function comoAdmin(p: datos.PrestamoGuardado, hoy: string) {
 
 const plural = (limite: number) => `${limite} ${limite === 1 ? 'préstamo activo' : 'préstamos activos'}`
 
-/** SQLSTATE 23P01: la base impidió dos aprobados que se cruzan (RN-01). */
-const esCruceEnLaBase = (e: unknown) => e instanceof pg.DatabaseError && e.code === '23P01' && e.constraint === 'prestamos_sin_cruce'
+/** La base impidió dos aprobados que se cruzan (RN-01). */
+const esCruceEnLaBase = (e: unknown) => restriccionViolada(e) === 'prestamos_sin_cruce'
 
 export async function listarPropios({ pool, reloj }: Contexto, estudianteId: number) {
   const hoy = reloj.hoy()
@@ -68,11 +67,18 @@ export async function listarTodos({ pool, reloj }: Contexto, estado: EstadoPrest
   return (await datos.listarPrestamos(pool, hoy, estado ? { estado } : {})).map((p) => comoAdmin(p, hoy))
 }
 
+interface Decision {
+  estudianteId: number
+  equipoId: number
+  equipo: { activo: boolean; conDanos: boolean }
+  prestamo: { estado: EstadoPrestamo } & Rango
+}
+
 /**
  * Bloquea en el orden único estudiante, equipo, préstamo y entrega el estado ya bloqueado.
  * Toda operación que decide sobre un préstamo pasa por aquí.
  */
-async function decidir<T>(ctx: Contexto, id: number, trabajo: (c: Conexion, d: { estudianteId: number; equipoId: number; equipo: { activo: boolean; conDanos: boolean }; prestamo: { estado: EstadoPrestamo } & Rango }) => Promise<T>): Promise<T> {
+async function decidir<T>(ctx: Contexto, id: number, trabajo: (c: Conexion, d: Decision) => Promise<T>): Promise<T> {
   return enTransaccion(ctx.pool, async (c) => {
     const partes = await datos.buscarPartes(c, id)
     if (!partes) throw new ErrorNegocio('NO_ENCONTRADO')
