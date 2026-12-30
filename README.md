@@ -47,16 +47,60 @@ Si el primer arranque se interrumpe y la base no queda lista, usa `docker compos
 
 ### Desarrollo
 
-Con Node 24.12 o superior y Docker en marcha, ejecuta `npm install` en `backend/` y `frontend/`, y luego:
+Con Node 24.12 o superior y Docker en marcha, desde la carpeta del proyecto:
+
+```
+git config core.hooksPath .githooks
+npm ci --prefix backend
+npm ci --prefix frontend
+```
+
+La primera línea activa el control previo a cada commit: secretos, enlaces de la documentación, análisis estático, tipos y reglas de negocio. Se hace una vez por copia. Si algo falla, el commit no se crea.
+
 
 | Carpeta | Comandos |
 |---|---|
-| `backend/` | `npm run dev` (puerto 3000), `npm test`, `npm run typecheck`, `npm run carga` |
-| `frontend/` | `npm run dev` (puerto 5173, envía `/api` al 3000), `npm test`, `npm run build` |
+| `backend/` | `npm run dev` (puerto 3000), `npm test`, `npm run lint`, `npm run typecheck`, `npm run carga` |
+| `frontend/` | `npm run dev` (puerto 5173, envía `/api` al 3000), `npm test`, `npm run lint`, `npm run build` |
 
 Estos comandos levantan su propia base (proyecto de Docker `prestamo-equipos-dev`, puerto 55432), así que no tocan la aplicación en marcha. `npm test` y `npm run carga` vacían la base `prestamos_pruebas`: no los corras a la vez. Para apagarla: `docker compose -p prestamo-equipos-dev down`.
 
+### Integración continua
+
+Cada publicación en `main`, `develop` o una rama `feature/` ejecuta el mismo recorrido en GitLab ([.gitlab-ci.yml](.gitlab-ci.yml)) y en GitHub ([ci.yml](.github/workflows/ci.yml)). Cualquier fallo lo detiene.
+
+| Paso | Qué revisa |
+|---|---|
+| Revisión | Secretos, archivos `.env`, enlaces rotos y reglas de negocio sin página en la wiki |
+| Backend | Análisis estático, tipos, todas las pruebas con PostgreSQL y vulnerabilidades altas |
+| Frontend | Análisis estático, pruebas, tipos, compilación y vulnerabilidades altas |
+| Arranque (solo GitHub) | `docker compose up` completo y respuesta de la aplicación |
+
+## Estructura
+
+```
+backend/            API y reglas de negocio
+  src/dominio/      reglas puras, sin red ni base de datos
+  src/casos/        operaciones y transacciones
+  src/datos/        consultas SQL
+  src/http/         rutas, validación, permisos y errores
+  migraciones/      esquema de la base, en orden
+  pruebas/          dominio (sin base) y api (con PostgreSQL)
+frontend/           interfaz en React
+  src/paginas/      pantallas del estudiante y del encargado
+  src/componentes/  piezas compartidas
+  src/api/          cliente de la API
+contrato/           contrato OpenAPI entre los dos lados
+db/                 creación de la base y de las claves locales
+docs/               requisitos, plan, historias, pruebas, wiki y bitácora
+scripts/            controles que usan el commit y el pipeline
+```
+
+Las dependencias van en un solo sentido: `http → casos → datos → dominio`. Una prueba lo comprueba.
+
 ## Reglas de negocio
+
+Cada una tiene su página, con casos límite, código y pruebas, en [la wiki](docs/wiki/dominio.md#reglas).
 
 | Regla | Cómo se cumple |
 |---|---|
@@ -109,5 +153,15 @@ Detalle en [docs/requisitos/ALERTAS.md](docs/requisitos/ALERTAS.md) y [docs/USO_
 | [docs/PLAN.md](docs/PLAN.md) | Alcance, supuestos y riesgos |
 | [docs/scrum/BACKLOG.md](docs/scrum/BACKLOG.md) | Requisitos, historias y criterios de aceptación |
 | [docs/DISENO.md](docs/DISENO.md) | Decisiones visuales |
-| [docs/wiki/arquitectura.md](docs/wiki/arquitectura.md) | Capas, modelo de datos, concurrencia y seguridad |
+| [docs/wiki/index.md](docs/wiki/index.md) | Wiki: reglas, conceptos, arquitectura, decisiones, lecciones y riesgos |
+| [docs/bitacora/README.md](docs/bitacora/README.md) | Conversaciones con los agentes de IA |
+| [docs/USO_DE_IA.md](docs/USO_DE_IA.md) | Qué hizo la IA, qué decidió una persona y qué no se comprobó |
+| [AGENTS.md](AGENTS.md) | Reglas, comandos y permisos para los agentes de IA |
 | [contrato/openapi.yaml](contrato/openapi.yaml) | Contrato de la API |
+
+## Versiones
+
+| Versión | Fecha | Contenido |
+|---|---|---|
+| 1.1.0 | 30/12/2026 | Pipeline, análisis estático, capas protegidas por una prueba, wiki por regla y bitácora. Las funciones no cambian |
+| 1.0.0 | 29/12/2026 | Primera entrega con todas las funciones |
