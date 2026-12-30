@@ -24,12 +24,14 @@ it('un interbloqueo real se reintenta y ambas transacciones terminan', async () 
   const [a, b] = [(await e.persona('ESTUDIANTE', false)).id, (await e.persona('ESTUDIANTE', false)).id]
   let intentos = 0
   let listas = 0
+  // Barrera: nadie pide la segunda fila hasta que ambas transacciones tengan la primera.
+  const ambas = Promise.withResolvers<void>()
   const cruzar = (primero: number, segundo: number) =>
     enTransaccion(e.pool, async (c) => {
       intentos++
       await c.query('UPDATE usuarios SET nombre = nombre WHERE id = $1', [primero])
-      listas++
-      while (listas < 2) await new Promise((r) => setTimeout(r, 5))
+      if (++listas === 2) ambas.resolve()
+      await ambas.promise
       await c.query('UPDATE usuarios SET nombre = nombre WHERE id = $1', [segundo])
     })
   await Promise.all([cruzar(a, b), cruzar(b, a)])
