@@ -1,12 +1,5 @@
+import type { Rol, Usuario } from '../dominio/acceso.ts'
 import type { Conexion } from './base.ts'
-
-export type Rol = 'ESTUDIANTE' | 'ENCARGADO'
-
-export interface Usuario {
-  id: number
-  nombre: string
-  rol: Rol
-}
 
 export async function buscarPorCorreo(c: Conexion, correo: string): Promise<(Usuario & { hashClave: string; activo: boolean }) | null> {
   const { rows } = await c.query('SELECT id, nombre, rol, activo, hash_clave AS "hashClave" FROM usuarios WHERE lower(correo) = lower($1)', [correo])

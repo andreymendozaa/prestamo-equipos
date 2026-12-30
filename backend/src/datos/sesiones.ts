@@ -1,11 +1,5 @@
+import type { Rol, SesionGuardada } from '../dominio/acceso.ts'
 import type { Conexion } from './base.ts'
-import type { Rol, Usuario } from './usuarios.ts'
-
-export interface SesionGuardada {
-  usuario: Usuario
-  csrfToken: string
-  expiraEn: Date
-}
 
 export async function insertarSesion(c: Conexion, s: { tokenHash: string; usuarioId: number; csrfToken: string; expiraEn: Date }): Promise<void> {
   await c.query('INSERT INTO sesiones (token_hash, usuario_id, csrf_token, expira_en) VALUES ($1, $2, $3, $4)', [s.tokenHash, s.usuarioId, s.csrfToken, s.expiraEn])
