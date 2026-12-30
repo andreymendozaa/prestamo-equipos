@@ -10,7 +10,7 @@ Un equipo está **disponible hoy** si cumple todo esto:
 
 Un equipo no disponible hoy **sí se puede pedir** para otras fechas, salvo que esté desactivado o con daños.
 
-- **Cruce:** aviso en una solicitud pendiente que comparte días con un aprobado.
+- **Cruce:** aviso en una solicitud pendiente que comparte días con un aprobado, o cuyo equipo tiene un préstamo vencido sin devolver.
 - **Impedimento:** aviso en un aprobado cuyo equipo no ha vuelto o volvió con daños. No cambia ninguna regla.
 
-Código: `calcularDisponibilidad` y `calcularImpedimento` en [prestamos.ts](../../../backend/src/dominio/prestamos.ts) · Pruebas: S-07 en [prestamos.test.ts](../../../backend/pruebas/dominio/prestamos.test.ts) · Ver también [estados del préstamo](estados-del-prestamo.md)
+Código: `calcularDisponibilidad` y `calcularImpedimento` en [prestamos.ts](../../../backend/src/dominio/prestamos.ts) · Pruebas: S-07 en [prestamos.test.ts](../../../backend/pruebas/dominio/prestamos.test.ts), e impedimento en [administracion.test.ts](../../../backend/pruebas/api/administracion.test.ts) · Ver también [estados del préstamo](estados-del-prestamo.md)

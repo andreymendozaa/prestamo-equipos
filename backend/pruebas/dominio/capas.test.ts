@@ -11,10 +11,21 @@ const PERMITIDO: Record<string, RegExp> = {
   http: /^(\.\/|\.\.\/(casos|dominio)\/|node:|zod$|@?fastify)/,
 }
 
+/** Todas las importaciones de un archivo: normales, de solo tipos, dinámicas y con require. */
+function importaciones(archivo: string): string[] {
+  const codigo = readFileSync(archivo, 'utf8')
+  return [...codigo.matchAll(/\b(?:from|import|require)\s*\(?\s*['"`]([^'"`]+)['"`]/g)].map((m) => m[1]!)
+}
+
 it.each(Object.entries(PERMITIDO))('CA-58: la capa %s solo importa lo que le corresponde', (capa, permitido) => {
-  const fuera = readdirSync(join(SRC, capa)).flatMap((archivo) => {
-    const codigo = readFileSync(join(SRC, capa, archivo), 'utf8')
-    return [...codigo.matchAll(/(?:from|import) '([^']+)'/g)].map((m) => m[1]!).filter((ruta) => !permitido.test(ruta)).map((ruta) => `${archivo}: ${ruta}`)
-  })
+  const fuera = readdirSync(join(SRC, capa)).flatMap((archivo) =>
+    importaciones(join(SRC, capa, archivo)).filter((ruta) => !permitido.test(ruta)).map((ruta) => `${archivo}: ${ruta}`),
+  )
   expect(fuera).toEqual([])
+})
+
+it('CA-58: fuera de datos nadie importa el conector de PostgreSQL', () => {
+  const archivos = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((a) => a.endsWith('.ts') && !/^datos[\\/]/.test(a))
+  expect(archivos.length).toBeGreaterThan(10)
+  expect(archivos.filter((a) => importaciones(join(SRC, a)).some((ruta) => ruta === 'pg'))).toEqual([])
 })

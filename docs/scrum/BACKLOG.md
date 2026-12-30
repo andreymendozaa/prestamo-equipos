@@ -205,7 +205,7 @@ Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero q
 | TEC-04 | Reglas del agente y permisos mínimos | En validación |
 | TEC-05 | Wiki con una página por regla | En validación |
 | TEC-06 | Capas del backend sin atajos | En validación |
-| TEC-07 | Documentos al día, verificación y versión | Pendiente |
+| TEC-07 | Documentos al día, verificación y versión | En validación |
 
 ### TEC-01 — Bitácora
 - CA-49: Dada la carpeta `docs/bitacora/`, cuando se abre su índice, entonces enlaza una conversación por tarea con los pedidos de la persona, los encargos y las entregas.

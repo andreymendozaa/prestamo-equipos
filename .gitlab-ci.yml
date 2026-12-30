@@ -15,8 +15,10 @@ revision:
   image:
     name: alpine/git:v2.49.1
     entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0" # todo el historial: un secreto borrado después también queda publicado
   script:
-    - sh scripts/revisar-secretos.sh
+    - sh scripts/revisar-secretos.sh --historial
     - sh scripts/revisar-docs.sh
 
 backend:

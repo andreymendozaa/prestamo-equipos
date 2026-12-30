@@ -45,5 +45,11 @@ En ningún archivo del repositorio. Se generan al arrancar, dentro de un volumen
 **¿Qué hizo la IA y qué decidiste tú?**
 La IA escribió el código, las pruebas y la documentación. Yo aprobé la tecnología, el diseño y los supuestos, y decidí las seis alertas. Está en `docs/USO_DE_IA.md`.
 
+**¿Cómo evitas que entre un cambio malo?**
+Con dos barreras. Antes de cada commit se revisan secretos, documentación, análisis estático, tipos y reglas de negocio. Al publicar, el pipeline repite todo en una máquina limpia y agrega las pruebas con PostgreSQL. Se comprobó metiendo fallas a propósito.
+
+**¿Cómo está organizado el backend?**
+En cuatro capas con un solo sentido: rutas, casos, datos y dominio. Las reglas de negocio son funciones puras. Una prueba lee las importaciones y falla si alguien se salta una capa.
+
 **¿Qué mejorarías?**
 Anular un préstamo aprobado cuando el equipo no ha vuelto, avisos por correo antes del vencimiento y administrar usuarios desde la aplicación.

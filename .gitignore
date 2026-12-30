@@ -1,6 +1,7 @@
 # Secretos y datos locales
 .env
 .env.*
+*.env
 !.env.example
 .agente-dev/
 *.pem

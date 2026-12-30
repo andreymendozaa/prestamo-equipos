@@ -56,7 +56,13 @@ El backend no se compila: Node ejecuta TypeScript directamente. No corras `npm t
 - No registrar en logs contraseñas, tokens ni datos personales.
 
 ## Permisos del agente
-Están en `.claude/settings.json`: leer, probar y analizar sin preguntar; publicar, etiquetar, cambiar el contrato, las migraciones o el pipeline, con confirmación; leer `.env`, saltar controles, forzar una publicación o editar los requisitos y la bitácora, nunca.
+Están en `.claude/settings.json`:
+
+| Sin preguntar | Con confirmación | Denegado |
+|---|---|---|
+| Probar, analizar, compilar y ejecutar los controles | Publicar, etiquetar, descartar cambios, apagar los contenedores; editar el contrato, las migraciones, los controles, el pipeline o estos permisos | Leer `.env` o las claves de la base (la de los usuarios de prueba sí se puede consultar), saltarse los controles, forzar una publicación; editar los requisitos, las alertas o la bitácora |
+
+Son una ayuda para no equivocarse, no una barrera de seguridad: un comando escrito de otra forma puede no coincidir. La barrera es el pipeline.
 
 ## Git
 - `main` para lo estable, `develop` para integrar y una rama `feature/HU-003-nombre` o `feature/TEC-03-nombre` por tarea. Se integran con `--no-ff`.

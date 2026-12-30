@@ -2,8 +2,8 @@
 # Control previo a cada commit: secretos, documentación, análisis estático, tipos y reglas puras.
 # El pipeline repite lo mismo y agrega el resto de las pruebas.
 set -eu
-[ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ] || exit 0
+! git diff --cached --quiet || exit 0
 
-sh scripts/revisar-secretos.sh --preparados
+sh scripts/revisar-secretos.sh
 sh scripts/revisar-docs.sh
 sh scripts/verificar.sh
