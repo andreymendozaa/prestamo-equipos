@@ -60,7 +60,7 @@ Están en `.claude/settings.json`:
 
 | Sin preguntar | Con confirmación | Denegado |
 |---|---|---|
-| Probar, analizar, compilar y ejecutar los controles | Publicar, etiquetar, descartar cambios, apagar los contenedores; editar el contrato, las migraciones o el pipeline | Leer `.env` o las claves de Docker, saltarse los controles, forzar una publicación; editar los requisitos, las alertas o la bitácora |
+| Probar, analizar, compilar y ejecutar los controles | Publicar, etiquetar, descartar cambios, apagar los contenedores; editar el contrato, las migraciones o el pipeline | Leer `.env` o las claves de la base (la de los usuarios de prueba sí se puede consultar), saltarse los controles, forzar una publicación; editar los requisitos, las alertas o la bitácora |
 
 Son una ayuda para no equivocarse, no una barrera de seguridad: un comando escrito de otra forma puede no coincidir. La barrera es el pipeline.
 
