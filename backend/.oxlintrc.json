@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc", "unicorn", "import", "promise", "node", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "env": { "node": true, "es2024": true },
+  "rules": {
+    // Es una regla para Express. Fastify espera y captura los manejadores async.
+    "oxc/no-async-endpoint-handlers": "off",
+    // Preferencias de estilo que aqui no evitan errores.
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-sort": "off",
+    "import/no-named-as-default-member": "off",
+    "vitest/require-to-throw-message": "off",
+    // El segundo argumento es el mensaje que identifica el caso cuando falla.
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }]
+  }
+}
