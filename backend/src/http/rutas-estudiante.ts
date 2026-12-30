@@ -1,15 +1,14 @@
 import type { FastifyInstance } from 'fastify'
-import { consultarCatalogo, consultarEquipo } from '../casos/catalogo.ts'
+import { consultarCatalogo, consultarCategorias, consultarEquipo } from '../casos/catalogo.ts'
 import type { Contexto } from '../casos/contexto.ts'
 import * as prestamos from '../casos/prestamos.ts'
-import { listarCategorias } from '../datos/equipos.ts'
 import { permitir, sesionDe } from './acceso.ts'
 import { filtroCatalogo, nuevaSolicitud, parametroId, validar } from './esquemas.ts'
 
 export function rutasEstudiante(api: FastifyInstance, ctx: Contexto): void {
   const soloEstudiante = permitir('ESTUDIANTE')
 
-  api.get('/categorias', permitir('CUALQUIER_PERFIL'), async () => listarCategorias(ctx.pool))
+  api.get('/categorias', permitir('CUALQUIER_PERFIL'), async () => consultarCategorias(ctx))
 
   api.get('/equipos', soloEstudiante, async (req) => consultarCatalogo(ctx, validar(filtroCatalogo, req.query)))
   api.get('/equipos/:id', soloEstudiante, async (req) => consultarEquipo(ctx, validar(parametroId, req.params).id))

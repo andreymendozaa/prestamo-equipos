@@ -18,6 +18,8 @@ El backend tiene cuatro capas y las dependencias van hacia adentro:
 - `datos`: SQL.
 - `dominio`: funciones puras (duración, vencido, límite). No conoce Fastify ni PostgreSQL.
 
+`http` nunca usa `datos` y solo `datos` conoce el conector `pg`: los rechazos de la base salen de ahí como el nombre de la restricción (`restriccionViolada`). Lo comprueba `backend/pruebas/dominio/capas.test.ts` (CA-58).
+
 `crearApp({ config, reloj, pool })` recibe el reloj. Las pruebas fijan "hoy" sin variables de entorno, y ninguna consulta usa `CURRENT_DATE`: siempre recibe la fecha como parámetro. En producción, el reloj calcula el día en `ZONA_HORARIA` (America/Bogota).
 
 ## Modelo de datos

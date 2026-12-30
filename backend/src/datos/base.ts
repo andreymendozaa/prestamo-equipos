@@ -31,6 +31,11 @@ export async function ampliarEsperas(c: pg.PoolClient): Promise<void> {
   await c.query("SET LOCAL lock_timeout = '2min'; SET LOCAL statement_timeout = '5min'; SET LOCAL idle_in_transaction_session_timeout = '2min'")
 }
 
+/** Nombre de la restricción que rechazó el cambio (clase 23 de SQLSTATE), o null si el error es otro. */
+export function restriccionViolada(e: unknown): string | null {
+  return e instanceof pg.DatabaseError && e.code?.startsWith('23') ? (e.constraint ?? null) : null
+}
+
 const esInterbloqueo = (e: unknown) => (e as { code?: unknown } | null)?.code === '40P01'
 
 /**
