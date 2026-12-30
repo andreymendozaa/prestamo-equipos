@@ -1,22 +1,23 @@
 # Dominio
 
+Préstamo de cámaras, trípodes, micrófonos y portátiles a estudiantes. Reemplaza una hoja de cálculo que permitía prestar dos veces el mismo equipo ([REQ-001, línea 9](../requisitos/REQ-001-requisitos-prestamo-de-equipos.md)).
+
 ## Actores
-- **Estudiante:** consulta equipos, solicita y revisa sus préstamos (REQ-001:14).
-- **Encargado:** administra equipos, decide solicitudes y registra devoluciones (REQ-001:15).
+- **Estudiante:** consulta equipos, solicita y revisa sus préstamos (línea 14).
+- **Encargado:** administra equipos, decide solicitudes y registra devoluciones (línea 15).
 
-## Reglas de negocio
-- HECHO · RN-01 (REQ-001:27): sin dos préstamos aprobados del mismo equipo que compartan un día.
-- DECISIÓN · RN-02 (REQ-001:28, A-004): máximo 3 préstamos activos; configurable.
-- HECHO · RN-03 (REQ-001:29): máximo 7 días. DECISIÓN · S-02: cuentan inicio y devolución.
-- HECHO · RN-04 (REQ-001:30): con un préstamo vencido no se solicita otro.
-- DECISIÓN · RN-05 (REQ-001:31, A-003): no se construye.
+## Reglas
+| Regla | En una línea |
+|---|---|
+| [RN-01](reglas/RN-01-sin-cruces.md) | Un equipo no se presta dos veces en las mismas fechas |
+| [RN-02](reglas/RN-02-limite-de-activos.md) | Máximo 3 préstamos activos por estudiante |
+| [RN-03](reglas/RN-03-maximo-7-dias.md) | Un préstamo dura máximo 7 días |
+| [RN-04](reglas/RN-04-vencido-no-solicita.md) | Con un préstamo vencido no se solicita otro |
+| [RN-05](reglas/RN-05-cuenta-oculta.md) | Cuenta oculta: no se construye |
+| [RF-01](reglas/RF-01-permisos-por-perfil.md) | Cada perfil ve y ejecuta solo sus opciones |
+| [RF-04](reglas/RF-04-rechazo-con-motivo.md) | El rechazo lleva motivo |
+| [RF-05](reglas/RF-05-devolucion-con-estado.md) | La devolución registra el estado del equipo |
 
-## Estados y transiciones
-- PENDIENTE pasa a APROBADO o RECHAZADO (con motivo). APROBADO pasa a DEVUELTO (con el estado del equipo). No hay más.
-- "Vencido" no se guarda: es un APROBADO cuya fecha de devolución ya pasó.
-
-## Vocabulario
-- **Activo:** aprobado sin devolver, incluidos futuros y vencidos.
-- **Disponible:** equipo activo, sin daños, sin préstamo que incluya hoy y sin préstamo vencido por devolver.
-- **Cruce:** aviso en una solicitud pendiente que comparte días con un aprobado.
-- **Impedimento:** aviso en un aprobado cuyo equipo no ha vuelto o volvió con daños.
+## Conceptos
+- [Estados del préstamo](conceptos/estados-del-prestamo.md): transiciones, activo y vencido.
+- [Disponibilidad](conceptos/disponibilidad.md): cuándo un equipo está libre, cruce e impedimento.
