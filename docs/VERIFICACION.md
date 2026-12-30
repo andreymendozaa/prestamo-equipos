@@ -10,7 +10,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | Prueba | Resultado |
 |---|---|
 | Criterios de aceptación de la versión 1.0 | 48 de 48; la regresión de la 1.1 no encontró fallas en la aplicación |
-| Criterios de la versión 1.1 (CA-49 a CA-60) | En verificación |
+| Criterios de la versión 1.1 (CA-49 a CA-60) | 11 de 12; CA-52 pendiente |
 | Metas acordadas (CAP) | 6 de 6 |
 | Pruebas automáticas del backend, con PostgreSQL real | 132 de 132 |
 | Pruebas automáticas del frontend, con servidor simulado | 60 de 60 |
@@ -94,7 +94,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | TEC-01 / CA-49 | El índice enlaza una conversación por tarea con pedidos, encargos y entregas. | 11 conversaciones enlazadas | PASS |
 | TEC-01 / CA-50 | Sin claves, correos reales ni direcciones internas. | Ninguna. Una segunda lectura halló el nombre del contacto en un encargo; se tapó antes de publicar | PASS |
 | TEC-02 / CA-51 | `npm run lint` sin errores ni avisos; un aviso lo hace fallar. | 0 avisos en ambos lados. Una variable sin uso lo hace fallar | PASS |
-| TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | Falta publicar | PENDIENTE |
+| TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | Los pasos de backend y frontend pasan en contenedores con las mismas imágenes. GitLab aceptó el archivo, pero no ejecuta nada hasta que se verifique la identidad de la cuenta. GitHub lo tiene en cola por un incidente de su servicio | PENDIENTE |
 | TEC-03 / CA-53 | Un secreto, un enlace roto, una regla sin página o una prueba en rojo detienen el control. | Cada uno detuvo su control. También un secreto que se agrega y se borra en otro commit | PASS |
 | TEC-03 / CA-54 | Siguiendo el README queda activo el control previo al commit. | Quedaron bloqueados un `git commit` con un enlace roto, uno que solo borraba la página de una regla y uno sin dependencias instaladas | PASS |
 | TEC-04 / CA-55 | `AGENTS.md` tiene reglas propias, comandos probados y enlace a la wiki. | 8 reglas, 10 filas de comandos y enlaces | PASS |
@@ -102,7 +102,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | TEC-05 / CA-57 | Cada regla tiene página con fuente, límites, código, pruebas y enlaces. | RN-01 a RN-05, contrastadas con el código. 3 imprecisiones corregidas | PASS |
 | TEC-06 / CA-58 | `http` no usa `datos` y solo `datos` conoce `pg`; una prueba lo comprueba. | Se cumple. La prueba detecta también importaciones dinámicas y archivos fuera de las capas | PASS |
 | TEC-07 / CA-59 | Siguiendo solo el README, arranca, funciona el flujo principal y pasan las pruebas. | Con una imagen 1.0.0 ya en el equipo, `docker compose up` arrancó la 1.1.0. 81 comprobaciones por API, flujo principal en Chrome y 132 + 60 pruebas | PASS |
-| TEC-07 / CA-60 | La versión tiene etiqueta en `main`. | Falta publicar | PENDIENTE |
+| TEC-07 / CA-60 | La versión tiene etiqueta en `main`. | `v1.1.0` en `main`. La primera entrega queda como `v1.0.0` | PASS |
 
 ## Hallazgos de la verificación
 | Gravedad | Hallazgo | Estado |

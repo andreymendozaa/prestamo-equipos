@@ -199,13 +199,15 @@ Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero q
 
 | Tarea | Para qué | Estado |
 |---|---|---|
-| TEC-01 | Bitácora de las conversaciones con los agentes | En validación |
-| TEC-02 | Análisis estático en backend y frontend | En validación |
-| TEC-03 | Pipeline y controles que bloquean | En validación |
-| TEC-04 | Reglas del agente y permisos mínimos | En validación |
-| TEC-05 | Wiki con una página por regla | En validación |
-| TEC-06 | Capas del backend sin atajos | En validación |
-| TEC-07 | Documentos al día, verificación y versión | En validación |
+| TEC-01 | Bitácora de las conversaciones con los agentes | Completada |
+| TEC-02 | Análisis estático en backend y frontend | Completada |
+| TEC-03 | Pipeline y controles que bloquean | En validación: falta verlo correr en los servidores (CA-52) |
+| TEC-04 | Reglas del agente y permisos mínimos | Completada |
+| TEC-05 | Wiki con una página por regla | Completada |
+| TEC-06 | Capas del backend sin atajos | Completada |
+| TEC-07 | Documentos al día, verificación y versión | Completada |
+
+Evidencia de cada criterio en [VERIFICACION.md](../VERIFICACION.md#criterios-de-la-versión-11).
 
 ### TEC-01 — Bitácora
 - CA-49: Dada la carpeta `docs/bitacora/`, cuando se abre su índice, entonces enlaza una conversación por tarea con los pedidos de la persona, los encargos y las entregas.
