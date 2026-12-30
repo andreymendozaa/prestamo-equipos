@@ -64,7 +64,7 @@ Las seis están decididas en `docs/requisitos/ALERTAS.md` (29/12/2026): A-001, A
 | A-003 | No se construye | Diseñar un permiso visible y auditado; cambia contrato y tiempos |
 | A-004 | Límite de 3 en `LIMITE_PRESTAMOS_ACTIVOS` | Cambiar un solo valor; mensajes, semilla y pruebas lo leen de ahí |
 | A-005 | Metas de CAP-03 y CAP-04 | Cambian dos comprobaciones, no la arquitectura |
-| A-006 | Datos del contacto fuera de código y semilla | Falta taparlos en la copia saneada: ese archivo no se versiona hasta entonces |
+| A-006 | Datos del contacto fuera de código y semilla | Tapados por la persona a cargo el 29/12/2026; desde entonces la copia saneada se versiona |
 
 ## Supuestos
 Valen S-01 a S-11 del backlog. Este plan agrega cinco, aprobados con el plan:
@@ -176,3 +176,18 @@ Suman 98 minutos. Los 18 restantes cubren la revisión de este plan, las decisio
 | Finales de línea de Windows en archivos que lee Linux | `.gitattributes` con LF; el inicio de la base es `.sql`, no un script de consola |
 | `pg` convierte `date` en fecha con hora y puede correr un día | Leer `date` como texto en el conector; prueba específica |
 | Borrar solo uno de los dos volúmenes deja la clave desalineada | El README indica `docker compose down -v`, que borra ambos |
+
+## Versión 1.1: controles y trazabilidad
+Pedida por la persona a cargo el 30/12/2026. Las funciones, las reglas y la tecnología no cambian. El detalle y los criterios están en [el backlog](scrum/BACKLOG.md#tareas-técnicas-de-la-versión-11).
+
+| Orden | Tarea | Por qué en ese orden |
+|---|---|---|
+| 1 | TEC-01 Bitácora | Es independiente y muestra cómo se tomaron las decisiones |
+| 2 | TEC-02 Análisis estático | El pipeline lo necesita sin avisos |
+| 3 | TEC-06 Capas | Se corrige con el análisis ya activo y las 127 pruebas como red |
+| 4 | TEC-05 Wiki por regla | El control de documentos comprobará que existe cada página |
+| 5 | TEC-03 Pipeline y controles | Repite en una máquina limpia lo que ya pasa en local |
+| 6 | TEC-04 Reglas del agente | Copia los comandos que ya se probaron |
+| 7 | TEC-07 Cierre | Verificación independiente en una copia limpia, y versión |
+
+**Fuera de alcance:** funciones nuevas, cambiar de tecnología y reescribir el historial de Git. Los tres commits grandes de la versión 1.0 se quedan como están; desde la 1.1 cada tarea tiene su rama y cada commit un propósito.
