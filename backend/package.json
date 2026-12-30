@@ -12,6 +12,7 @@
     "test": "node scripts/con-base.ts prestamos_pruebas vitest run",
     "test:dominio": "vitest run pruebas/dominio",
     "carga": "node scripts/con-base.ts prestamos_pruebas node scripts/carga.ts",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@types/node": "24.19.5",
     "@types/pg": "8.23.1",
+    "oxlint": "1.100.0",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   }

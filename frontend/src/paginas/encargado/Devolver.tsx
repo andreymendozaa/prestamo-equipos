@@ -84,7 +84,3 @@ function situacion(p: PrestamoAdmin, hoy: Fecha) {
   if (p.fechaInicio > hoy) return `${periodo} Todavía no empieza: al registrar la devolución, esos días quedan libres.`
   return p.fechaDevolucion > hoy ? `${periodo} Los días que faltan quedan libres.` : periodo
 }
-
-/** Texto de confirmación para las pantallas que abren este diálogo. */
-export const textoDevuelto = (p: PrestamoAdmin) =>
-  `${p.equipo.nombre}, de ${p.estudiante.nombre}. ${p.estadoEquipo === 'CON_DANOS' ? 'Quedó como dañado: no se presta hasta que lo habilites en Equipos.' : 'Llegó en buen estado.'}`

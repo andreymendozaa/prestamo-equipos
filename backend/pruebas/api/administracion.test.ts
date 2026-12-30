@@ -262,7 +262,7 @@ describe('operaciones simultáneas de administración', () => {
       const [aprobacion, devolucion] = i % 2 ? [r[1]!, r[0]!] : [r[0]!, r[1]!]
       expect(devolucion.statusCode).toBe(200)
       expect([200, 409]).toContain(aprobacion.statusCode)
-      if (aprobacion.statusCode === 409) expect(aprobacion.json().codigo).toBe('FECHAS_CRUZADAS')
+      expect(aprobacion.json().codigo).toBe(aprobacion.statusCode === 409 ? 'FECHAS_CRUZADAS' : undefined)
       expect(await e.estado(vigente)).toBe('DEVUELTO')
       expect(await e.estado(solicitud)).toBe(aprobacion.statusCode === 200 ? 'APROBADO' : 'PENDIENTE')
     }
