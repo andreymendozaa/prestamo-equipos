@@ -13,7 +13,7 @@ No existe tabla, permiso ni excepción para ella. Si algún día hace falta prio
 
 ## Cómo se comprueba
 - Ninguna cuenta evita las reglas: los permisos dependen solo de dos [perfiles](RF-01-permisos-por-perfil.md).
-- Todo cambio queda en `movimientos`, que no admite correcciones ni borrados: [002_movimientos_solo_insercion.sql](../../../backend/migraciones/002_movimientos_solo_insercion.sql).
+- Todo cambio queda en `movimientos`, que no admite correcciones ni borrados: [002_movimientos_solo_insercion.sql](../../../backend/migraciones/002_movimientos_solo_insercion.sql). `TRUNCATE` sigue permitido, porque las pruebas vacían su base con él.
 - CAP-02 en el [informe de pruebas](../../VERIFICACION.md).
 
 ## Relacionadas
