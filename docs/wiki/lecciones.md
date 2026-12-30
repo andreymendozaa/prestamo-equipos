@@ -11,5 +11,6 @@ Fallas reales de este proyecto. Cada una dice cómo se vio, por qué pasó y qu�
 | Una ruta consultaba la base sin pasar por los casos | Nada revisaba las dependencias entre capas | [capas.test.ts](../../backend/pruebas/dominio/capas.test.ts) falla si vuelve a pasar |
 | El análisis de código existía, pero tenía avisos sin atender | Nadie lo ejecutaba | Corre en cada commit y un aviso lo hace fallar |
 | El control de secretos daba por limpio un error de su propia búsqueda | Un `\|\| true` igualaba "no encontró nada" con "falló" | Un control distingue los dos casos y ante un error se detiene. Se prueba metiendo la falla: [revisar-secretos.sh](../../scripts/revisar-secretos.sh) |
+| `docker compose up` arrancaba la versión anterior sin avisar | La imagen tiene un nombre fijo y Docker reutiliza la que ya existe | `pull_policy: build` en [compose.yml](../../compose.yml). Al verificar, comprobar qué versión corre, no solo que responda |
 
 Contexto: [arquitectura](arquitectura.md) · [riesgos](riesgos.md)
