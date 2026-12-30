@@ -7,7 +7,8 @@ cd "$(git rev-parse --show-toplevel)"
 
 lista=$(mktemp); enlaces=$(mktemp)
 trap 'rm -f "$lista" "$enlaces"' EXIT
-git -c core.quotepath=off ls-files '*.md' | grep -Ev '^docs/(requisitos|bitacora)/' > "$lista" || true
+git -c core.quotepath=off ls-files '*.md' ':!docs/requisitos/' ':!docs/bitacora/' > "$lista"
+[ -s "$lista" ] || { echo 'No se encontró documentación para revisar.'; exit 1; }
 fallo=0
 
 # Un solo awk para todos los archivos: "archivo<TAB>enlace". Los bloques de código no cuentan.

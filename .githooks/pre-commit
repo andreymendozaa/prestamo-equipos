@@ -4,6 +4,6 @@
 set -eu
 [ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ] || exit 0
 
-sh scripts/revisar-secretos.sh --preparados
+sh scripts/revisar-secretos.sh
 sh scripts/revisar-docs.sh
 sh scripts/verificar.sh

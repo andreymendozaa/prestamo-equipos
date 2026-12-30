@@ -1,32 +1,41 @@
 #!/usr/bin/env sh
-# Busca secretos y archivos .env. Lo usan el hook de commit y el pipeline.
-#   revisar-secretos.sh --preparados   solo lo que entra en el commit
-#   revisar-secretos.sh                todo lo versionado
+# Busca secretos y archivos .env en lo que está en Git (no en la carpeta): es lo que se va a publicar.
+#   revisar-secretos.sh               lo versionado y lo preparado para el commit
+#   revisar-secretos.sh --historial   además, los cambios de cada commit (lo usa el pipeline)
+# Límite: busca formatos conocidos. No ve claves sin formato en el código ni archivos UTF-16.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 
 lista=$(mktemp)
 trap 'rm -f "$lista"' EXIT
-if [ "${1:-}" = "--preparados" ]; then
-  git diff --cached --name-only -z --diff-filter=ACMR > "$lista"
-else
-  git ls-files -z > "$lista"
-fi
-[ -s "$lista" ] || exit 0
+git -c core.quotepath=off ls-files > "$lista"
 
-if tr '\0' '\n' < "$lista" | grep -E '(^|/)\.env(\.[A-Za-z0-9_-]+)?$' | grep -Ev '\.env\.(example|sample|template)$'; then
+if grep -E '(^|/)[^/]*\.env(\.[^/]+)?$' "$lista" | grep -Ev '\.env\.(example|sample|template)$'; then
   echo 'BLOQUEADO: hay un archivo .env en Git.'
   exit 1
 fi
 
-alta='-----BEGIN [A-Z ]*PRIVATE KEY-----|(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40}|glpat-[A-Za-z0-9_-]{20}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[A-Za-z0-9_-]{20}|xox[abprs]-[A-Za-z0-9-]{10}|[sr]k_live_[A-Za-z0-9]{16}|sk-(ant-|proj-)?[A-Za-z0-9_-]{20}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}'
-asignado='^[[:space:]]*(export[[:space:]]+)?[A-Z][A-Z0-9_]*(PASSWORD|SECRET|TOKEN|API_KEY)[A-Z0-9_]*[[:space:]]*[:=][[:space:]]*[^[:space:]$<{_]'
+alta='-----BEGIN [A-Z ]*PRIVATE KEY-----|(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40}|glpat-[A-Za-z0-9_-]{20}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[A-Za-z0-9_-]{20}|xox[abprs]-[A-Za-z0-9-]{10}|[sr]k_live_[A-Za-z0-9]{16}|sk-(ant-|proj-)?[A-Za-z0-9_-]{20}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|[a-z]+://[A-Za-z0-9_.-]+:[^][@/[:space:]$<{}"'"'"'`]{4,}@'
+asignado='^[[:space:]]*(-[[:space:]]+)?(export[[:space:]]+)?["'"'"']?[A-Z0-9_]*(PASSWORD|PASS|CLAVE|SECRET|TOKEN|API_KEY)[A-Z0-9_]*["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"']?[^][:space:]"'"'"'$<{}/_[]'
 
-# Se busca en lo preparado en Git, no en la carpeta: es lo que se va a publicar.
 fallo=0
-hallados=$(xargs -0 git grep --cached -lE -e "$alta" -- < "$lista" || true)
-if [ -n "$hallados" ]; then echo "BLOQUEADO: posible secreto en $hallados"; fallo=1; fi
+# git grep: 0 = encontró, 1 = nada, más de 1 = error. Un error también detiene.
+buscar() {
+  mensaje=$1; shift
+  codigo=0; hallados=$(git -c core.quotepath=off grep --cached -lE "$@") || codigo=$?
+  case "$codigo" in
+    0) echo "BLOQUEADO: $mensaje en:"; echo "$hallados"; fallo=1 ;;
+    1) ;;
+    *) echo "BLOQUEADO: no se pudo revisar ($mensaje)."; fallo=1 ;;
+  esac
+}
+buscar 'posible secreto' -e "$alta"
+# El contrato queda fuera de esta búsqueda: sus campos "clave" y "csrfToken" describen datos, no los contienen.
+buscar 'valor de credencial escrito (usa __GENERAR__ o ${VARIABLE})' -i -e "$asignado" -- '*.env.example' '*.yml' '*.yaml' '*.properties' '*.json' ':!*package*.json' ':!contrato/'
 
-config=$(tr '\0' '\n' < "$lista" | grep -E '(\.env\.example|\.ya?ml|\.properties)$' | tr '\n' '\0' | xargs -0 -r git grep --cached -lE -e "$asignado" -- || true)
-if [ -n "$config" ]; then echo "BLOQUEADO: valor de credencial escrito en $config (usa __GENERAR__ o \${VARIABLE})"; fallo=1; fi
+if [ "${1:-}" = "--historial" ]; then
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then echo 'BLOQUEADO: la copia no trae todo el historial.'; exit 1; fi
+  commits=$(git log --format='%h %s' -G"$alta")
+  if [ -n "$commits" ]; then echo 'BLOQUEADO: posible secreto en estos commits:'; echo "$commits"; fallo=1; fi
+fi
 exit "$fallo"
