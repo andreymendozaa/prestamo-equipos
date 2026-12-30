@@ -202,7 +202,7 @@ Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero q
 | TEC-01 | Bitácora de las conversaciones con los agentes | En validación |
 | TEC-02 | Análisis estático en backend y frontend | En validación |
 | TEC-03 | Pipeline y controles que bloquean | En validación |
-| TEC-04 | Reglas del agente y permisos mínimos | Pendiente |
+| TEC-04 | Reglas del agente y permisos mínimos | En validación |
 | TEC-05 | Wiki con una página por regla | En validación |
 | TEC-06 | Capas del backend sin atajos | En validación |
 | TEC-07 | Documentos al día, verificación y versión | Pendiente |
