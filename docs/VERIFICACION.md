@@ -27,7 +27,8 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | # | Qué se revisó | Resultado |
 |---|---|---|
 | 3 | Copia limpia completa: CA-49 a CA-60, regresión y seguridad | **FAIL** en CA-43, CA-53, CA-56 y CA-59. CA-52 y CA-60 pendientes hasta publicar |
-| 4 | Repetición de lo que falló, tras corregirlo | En curso |
+| 4 | Repetición de lo que falló y de lo que había quedado a medias | **FAIL** solo en CA-53: el historial no veía un archivo de entorno ni una clave de YAML borrados después |
+| 5 | CA-53 | PASS, con 14 casos de secretos agregados y borrados después, incluso dentro de ramas integradas |
 
 ## Matriz final
 | HU / CA | Resultado esperado | Resultado obtenido | Estado |
@@ -59,7 +60,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | HU-007 / CA-25 | Las cantidades y listas de activos, vencidos y equipos disponibles coinciden con la base de datos. | Las listas de la API son iguales a SQL. Con la base recién creada: 24 en catálogo, 17 disponibles, 8 activos y 2 vencidos en la API, la interfaz y SQL | PASS |
 | HU-007 / CA-26 | Aparece como vencido; el mismo día de la devolución, no. | El préstamo 11 vence hoy y no sale vencido. El 10 venció ayer y sí sale | PASS |
 | HU-007 / CA-27 | El préstamo ya no figura como activo ni vencido. | Los devueltos ya no figuran como activos ni vencidos | PASS |
-| HU-008 / CA-28 | Ve equipo, fechas y estado (Pendiente, Aprobado, Rechazado, Vencido o Devuelto) de todas sus solicitudes. | Las 8 solicitudes de estudiante8 son iguales a SQL. Vistos Rechazado y Devuelto en la interfaz | PASS |
+| HU-008 / CA-28 | Ve equipo, fechas y estado (Pendiente, Aprobado, Rechazado, Vencido o Devuelto) de todas sus solicitudes. | Todas las solicitudes de estudiante8 son iguales a SQL. Vistos Rechazado y Devuelto en la interfaz | PASS |
 | HU-008 / CA-29 | Ve el motivo. | Motivo visible. `<img onerror>` y `<b>` se ven como texto y no se ejecutan | PASS |
 | HU-008 / CA-30 | No recibe esos datos (403 o 404). | Préstamo ajeno: 404. `?estudianteId=8` no filtra datos de otro | PASS |
 | HU-009 / CA-31 | No hay desplazamiento horizontal de la página y se completan los flujos de solicitar, aprobar y devolver. | 0 px de desborde en todas las vistas a 1280 y 360, con los flujos completos en ambos | PASS |
@@ -69,13 +70,13 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | HU-009 / CA-35 | Cada campo tiene etiqueta visible y el foco se ve. | Todos los campos revisados tienen etiqueta visible. Contorno de foco de 3 px con Tab | PASS |
 | HU-010 / CA-36 | Terminan sin fallos y sin pruebas omitidas. | `docker compose run --rm --build pruebas` en la copia limpia y `npm test` en ambos lados: 132/132 y 60/60, ninguna omitida. Tipos sin errores | PASS |
 | HU-010 / CA-37 | Cada regla tiene al menos un caso permitido, uno rechazado y el valor límite, identificados con el ID de la regla. | RN-01 a RN-04 en nombres de prueba, con caso permitido, rechazado y límite. Las de API usan PostgreSQL real | PASS |
-| HU-011 / CA-38 | Quedan funcionando backend, frontend y base de datos local con datos de ejemplo. | Orquestador: `docker compose up` desde un clon con volúmenes nuevos, en servicio en 16 s (imágenes base ya descargadas). El verificador comprobó la copia, los volúmenes y los registros, pero no repitió el arranque | PASS |
+| HU-011 / CA-38 | Quedan funcionando backend, frontend y base de datos local con datos de ejemplo. | Orquestador: `docker compose up` desde un clon con volúmenes nuevos, en servicio en 16 s (imágenes base ya descargadas). En la 1.1 lo repitió el verificador: 55 s construyendo la imagen y 10 s con ella ya construida | PASS |
 | HU-011 / CA-39 | Encuentra requisitos previos, el comando, la dirección de la aplicación y cómo correr las pruebas. | README con requisitos, comando, dirección y pruebas. Ejecutados el comando de la clave y los de pruebas y carga | PASS |
 | HU-011 / CA-40 | Ambos inician sesión. | Entraron los 10 usuarios `@example.com`. La semilla coincide con lo que el README dice de cada uno | PASS |
 | HU-011 / CA-41 | Explica por qué se eligió cada componente principal. | Tabla "Tecnología y por qué" con motivo por pieza y alternativa evaluada | PASS |
 | HU-011 / CA-42 | No contiene credenciales reales ni datos del ambiente de producción del cliente. | Repositorio sin claves, IP ni correos reales. El documento original no está en ningún commit. `.env` ignorado | PASS |
 | HU-012 / CA-43 | Cada CA tiene su caso con ID, resultado esperado, resultado obtenido y estado (pasó, falló o no ejecutado). | Esta matriz: cada CA con ID, resultado esperado, obtenido y estado | PASS |
-| HU-012 / CA-44 | Aparece como tal con su motivo. | No hubo casos fallidos ni sin ejecutar en la matriz. Lo no comprobado está en "Lo que no se verificó" | PASS |
+| HU-012 / CA-44 | Aparece como tal con su motivo. | En la versión 1.0 no hubo. Los de la 1.1 están en sus iteraciones, con su motivo. Lo no comprobado está en "Lo que no se verificó" | PASS |
 | HU-012 / CA-45 | No pasan más de 2 horas. | Inicio 15:02 (reloj y primer commit). La hora de cierre queda en la tabla de iteraciones | PASS |
 | HU-013 / CA-46 | Deja de estar disponible y no se puede solicitar hasta que el encargado lo habilite. | Con daños: no disponible, 409 al solicitar y al aprobar. Tras "Habilitar" se puede pedir (API y navegador) | PASS |
 | HU-013 / CA-47 | Responde 409 con el motivo y sigue activo. | 409 `EQUIPO_CON_PRESTAMOS`, sigue activo y la interfaz muestra el motivo | PASS |
@@ -94,13 +95,13 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | TEC-01 / CA-50 | Sin claves, correos reales ni direcciones internas. | Ninguna. Una segunda lectura halló el nombre del contacto en un encargo; se tapó antes de publicar | PASS |
 | TEC-02 / CA-51 | `npm run lint` sin errores ni avisos; un aviso lo hace fallar. | 0 avisos en ambos lados. Una variable sin uso lo hace fallar | PASS |
 | TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | Falta publicar | PENDIENTE |
-| TEC-03 / CA-53 | Un secreto, un enlace roto, una regla sin página o una prueba en rojo detienen el control. | Falta repetir | PENDIENTE |
-| TEC-03 / CA-54 | Siguiendo el README queda activo el control previo al commit. | Un `git commit` con un enlace roto fue bloqueado | PASS |
+| TEC-03 / CA-53 | Un secreto, un enlace roto, una regla sin página o una prueba en rojo detienen el control. | Cada uno detuvo su control. También un secreto que se agrega y se borra en otro commit | PASS |
+| TEC-03 / CA-54 | Siguiendo el README queda activo el control previo al commit. | Quedaron bloqueados un `git commit` con un enlace roto, uno que solo borraba la página de una regla y uno sin dependencias instaladas | PASS |
 | TEC-04 / CA-55 | `AGENTS.md` tiene reglas propias, comandos probados y enlace a la wiki. | 8 reglas, 10 filas de comandos y enlaces | PASS |
-| TEC-04 / CA-56 | Está denegado leer un `.env`, saltarse los controles o forzar una publicación. | Falta repetir | PENDIENTE |
+| TEC-04 / CA-56 | Está denegado leer un `.env`, saltarse los controles o forzar una publicación. | Denegadas las formas directas de hacerlo, revisado contra la documentación y sin ejecutarlo. No es una barrera: un comando escrito de otra forma puede no coincidir | PASS |
 | TEC-05 / CA-57 | Cada regla tiene página con fuente, límites, código, pruebas y enlaces. | RN-01 a RN-05, contrastadas con el código. 3 imprecisiones corregidas | PASS |
 | TEC-06 / CA-58 | `http` no usa `datos` y solo `datos` conoce `pg`; una prueba lo comprueba. | Se cumple. La prueba detecta también importaciones dinámicas y archivos fuera de las capas | PASS |
-| TEC-07 / CA-59 | Siguiendo solo el README, arranca, funciona el flujo principal y pasan las pruebas. | Falta repetir | PENDIENTE |
+| TEC-07 / CA-59 | Siguiendo solo el README, arranca, funciona el flujo principal y pasan las pruebas. | Con una imagen 1.0.0 ya en el equipo, `docker compose up` arrancó la 1.1.0. 81 comprobaciones por API, flujo principal en Chrome y 132 + 60 pruebas | PASS |
 | TEC-07 / CA-60 | La versión tiene etiqueta en `main`. | Falta publicar | PENDIENTE |
 
 ## Hallazgos de la verificación
@@ -139,7 +140,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 Comprobado con peticiones reales: permisos de todas las rutas, préstamos ajenos, sesión, CSRF, límite de intentos, inyección SQL y HTML, encabezados, archivos estáticos, registros y contenedores. `npm audit --omit=dev`: 0 vulnerabilidades en ambos lados.
 
 ## Lo que no se verificó
-- En la regresión de la 1.1 no se repitieron CA-32 (cargando), CA-44 ni CA-45, y se repitieron en parte CA-08, CA-31 (a 360 px se solicitó, pero no se aprobó ni devolvió) y CA-35. La interfaz de esas pantallas no cambió y las pruebas automáticas del frontend cubren CA-08 y CA-32.
+- En la 1.1, el formulario de rechazo no se recorrió con Tab. El tiempo de entrega (CA-45) corresponde solo a la versión 1.0.
 - Los permisos de `.claude/settings.json` se revisaron contra la documentación, sin ejecutarlos.
 - Vencimiento real de la sesión a las 8 horas, y zona horaria (S-10): solo con prueba automática y reloj simulado.
 - Bloqueo por intentos: la revisión de seguridad lo comprobó en el sexto intento; la espera completa de 15 minutos, solo con prueba automática.

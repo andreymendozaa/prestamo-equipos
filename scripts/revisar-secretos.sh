@@ -2,8 +2,10 @@
 # Busca secretos y archivos .env en lo que está en Git (no en la carpeta): es lo que se va a publicar.
 #   revisar-secretos.sh               lo versionado y lo preparado para el commit
 #   revisar-secretos.sh --historial   además, los cambios de cada commit (lo usa el pipeline)
-# Límite: busca formatos conocidos. No ve claves sin formato en el código, valores que empiezan por / _ o [,
-# ni archivos UTF-16.
+# Límites:
+#   - En el código solo ve claves con formato conocido. "password: valor" se busca en YAML, JSON, .properties y
+#     .env.example, sin contar contrato/ ni package*.json. No ve valores que empiezan por / _ o [.
+#   - No lee archivos UTF-16, y el historial es el de la rama actual.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 
