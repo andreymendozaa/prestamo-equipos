@@ -1,0 +1,78 @@
+# Mismo recorrido que .gitlab-ci.yml, más el arranque completo con Docker Compose.
+name: ci
+
+on:
+  push:
+    branches: [main, develop, 'feature/**']
+    tags: ['v*.*.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh scripts/revisar-secretos.sh
+      - run: sh scripts/revisar-docs.sh
+
+  backend:
+    needs: revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: node:24.24-alpine
+    services:
+      db:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust # base vacía que vive lo que dura el paso
+    env:
+      DB_HOST: db
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh scripts/preparar-base-ci.sh
+      - run: npm ci --no-audit --no-fund
+        working-directory: backend
+      - run: npm run lint
+        working-directory: backend
+      - run: npm run typecheck
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: backend
+
+  frontend:
+    needs: revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: node:24.24-alpine
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build # incluye la revisión de tipos
+      - run: npm audit --omit=dev --audit-level=high
+
+  arranque:
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: curl --fail --silent --show-error http://localhost:8080/api/salud
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:8080/
+      - if: failure()
+        run: docker compose logs --no-color --tail 100
