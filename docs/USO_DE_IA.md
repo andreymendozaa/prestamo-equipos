@@ -7,6 +7,25 @@ Registro para que quien revise sepa qué hizo la IA y qué decidió una persona.
 - Resultado: `docs/requisitos/INFORME_SEGURIDAD.md`.
 - Pedidos extraños y su decisión: `docs/requisitos/ALERTAS.md`.
 
+## Conversaciones
+- **Versión 1.0 (29/12/2026):** la conversación completa con los agentes, una por tarea, está en [la bitácora](bitacora/README.md). La exporta un script desde la sesión real; no se escribe ni se resume a mano.
+- **Versión 1.1 (30/12/2026):** no se publica. Esa sesión mezcla temas ajenos al proyecto. Su rastro son las tareas TEC del [backlog](scrum/BACKLOG.md), una rama por tarea y el resultado en [VERIFICACION.md](VERIFICACION.md).
+
+## Agentes y encargos
+Los papeles salen del plugin [agente-dev](https://github.com/andreymendozaa/agente-dev), donde está la definición de cada uno. Quien construye no aprueba: persistencia, seguridad y verificador solo revisan y no pueden editar archivos.
+
+| Agente | Se le encargó | Conversación |
+|---|---|---|
+| Guardián | Buscar datos sensibles, órdenes escondidas y pedidos peligrosos | [guardian](bitacora/20261229-1504-guardian-revision-de-seguridad-de-requisitos.md) |
+| Analista | Convertir el documento en historias y criterios con su línea de origen | [analista](bitacora/20261229-1504-analista-backlog-trazable-de-requisitos.md) |
+| Arquitecto | Tecnología, modelo de datos, contrato y orden de construcción | [arquitecto](bitacora/20261229-1506-arquitecto-arquitectura-contrato-y-plan.md) |
+| Diseñador | Propuesta visual y, al final, pulido contra lo aprobado | [propuesta](bitacora/20261229-1506-disenador-ui-direccion-visual-y-propuesta-html.md) y [pulido](bitacora/20261229-1551-disenador-ui-pulido-visual-contra-la-propuesta-aprobada.md) |
+| Backend | Reglas, API y pruebas contra PostgreSQL | [backend](bitacora/20261229-1521-backend-sesion-catalogo-solicitud-aprobacion.md) |
+| Frontend | Pantallas, cliente de la API y pruebas | [frontend](bitacora/20261229-1521-frontend-componentes-login-catalogo-solicitudes.md) |
+| Persistencia | Revisar modelo y operaciones simultáneas | [persistencia](bitacora/20261229-1535-persistencia-revision-de-modelo-y-concurrencia.md) |
+| Seguridad | Intentar saltarse permisos, sesión y validaciones | [seguridad](bitacora/20261229-1551-seguridad-revision-de-seguridad-de-la-aplicacion.md) |
+| Verificador | Comprobar cada criterio en una copia limpia | [verificador](bitacora/20261229-1601-verificador-verificacion-independiente-de-los-48-ca.md) |
+
 ## Decisiones tomadas por la persona
 | Fecha | Decisión | Contexto |
 |---|---|---|
@@ -17,6 +36,9 @@ Registro para que quien revise sepa qué hizo la IA y qué decidió una persona.
 | 2026-12-29 | Metas medibles en local | A-005: RNF-03 imposible |
 | 2026-12-29 | Tapar los datos del contacto | A-006 |
 | 2026-12-29 | Aprobar plan, tecnología, supuestos y propuesta visual | Fin de la fase 1 |
+| 2026-12-29 | Publicar los repositorios como públicos | **Corrigió a la IA**, que los iba a crear privados |
+| 2026-12-29 | Mantenerlos públicos: el documento es inventado, para practicar | La IA recomendó ponerlos en privado |
+| 2026-12-30 | Completar controles y trazabilidad en la versión 1.1 | Revisión interna de la versión 1.0 |
 
 ## Qué generó la IA y cómo se comprobó
 Todo el código, las pruebas y la documentación los escribió Claude Code con el plugin agente-dev. Ningún agente aprobó su propio trabajo.
