@@ -7,7 +7,8 @@ export function useEnvio() {
   const [error, setError] = useState<ErrorApi | null>(null)
   const enCurso = useRef(false)
 
-  const enviar = async <T,>(accion: () => Promise<T>, alLograr: (r: T) => void) => {
+  /** `alFallar` es para lo que no basta con mostrar `error`, como llevar el foco al campo rechazado. */
+  const enviar = async <T,>(accion: () => Promise<T>, alLograr: (r: T) => void, alFallar?: (e: ErrorApi) => void) => {
     if (enCurso.current) return
     enCurso.current = true
     setEnviando(true)
@@ -15,7 +16,9 @@ export function useEnvio() {
     try {
       alLograr(await accion())
     } catch (e) {
-      setError(aErrorApi(e))
+      const fallo = aErrorApi(e)
+      setError(fallo)
+      alFallar?.(fallo)
     } finally {
       enCurso.current = false
       setEnviando(false)
