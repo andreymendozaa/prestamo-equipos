@@ -163,6 +163,7 @@ Detalle en [docs/requisitos/ALERTAS.md](docs/requisitos/ALERTAS.md) y [docs/USO_
 
 | Versión | Fecha | Contenido |
 |---|---|---|
+| 1.1.2 | 31/12/2026 | Corrige una prueba inestable. La aplicación no cambia |
 | 1.1.1 | 31/12/2026 | Los formularios comparten un solo envío y la respuesta del encargado nombra cada campo. Se agrega la bitácora de la 1.1. Las funciones no cambian |
 | 1.1.0 | 30/12/2026 | Pipeline, análisis estático, capas protegidas por una prueba, wiki por regla y bitácora. Las funciones no cambian |
 | 1.0.0 | 29/12/2026 | Primera entrega con todas las funciones |
