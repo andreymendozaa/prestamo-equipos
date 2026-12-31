@@ -10,7 +10,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | Prueba | Resultado |
 |---|---|
 | Criterios de aceptación de la versión 1.0 | 48 de 48; la regresión de la 1.1 no encontró fallas en la aplicación |
-| Criterios de la versión 1.1 (CA-49 a CA-60) | 11 de 12; CA-52 pendiente |
+| Criterios de la versión 1.1 (CA-49 a CA-60) | 12 de 12 |
 | Metas acordadas (CAP) | 6 de 6 |
 | Pruebas automáticas del backend, con PostgreSQL real | 132 de 132 |
 | Pruebas automáticas del frontend, con servidor simulado | 60 de 60 |
@@ -94,7 +94,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | TEC-01 / CA-49 | El índice enlaza una conversación por tarea con pedidos, encargos y entregas. | 11 conversaciones enlazadas | PASS |
 | TEC-01 / CA-50 | Sin claves, correos reales ni direcciones internas. | Ninguna. Una segunda lectura halló el nombre del contacto en un encargo; se tapó antes de publicar | PASS |
 | TEC-02 / CA-51 | `npm run lint` sin errores ni avisos; un aviso lo hace fallar. | 0 avisos en ambos lados. Una variable sin uso lo hace fallar | PASS |
-| TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | Los pasos de backend y frontend pasan en contenedores con las mismas imágenes. GitLab aceptó el archivo, pero no ejecuta nada hasta que se verifique la identidad de la cuenta. GitHub lo tiene en cola por un incidente de su servicio | PENDIENTE |
+| TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | `main` en verde en [GitLab](https://gitlab.com/andreymendoza17/prestamo-equipos/-/pipelines/3266083056) y en [GitHub](https://github.com/andreymendozaa/prestamo-equipos/actions/runs/52845628375), con 132 + 60 pruebas; GitHub además levanta la aplicación. En GitLab, las corridas anteriores a verificar la identidad de la cuenta figuran como fallidas y sin pasos | PASS |
 | TEC-03 / CA-53 | Un secreto, un enlace roto, una regla sin página o una prueba en rojo detienen el control. | Cada uno detuvo su control. También un secreto que se agrega y se borra en otro commit | PASS |
 | TEC-03 / CA-54 | Siguiendo el README queda activo el control previo al commit. | Quedaron bloqueados un `git commit` con un enlace roto, uno que solo borraba la página de una regla y uno sin dependencias instaladas | PASS |
 | TEC-04 / CA-55 | `AGENTS.md` tiene reglas propias, comandos probados y enlace a la wiki. | 8 reglas, 10 filas de comandos y enlaces | PASS |
