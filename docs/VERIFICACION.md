@@ -10,7 +10,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | Prueba | Resultado |
 |---|---|
 | Criterios de aceptación de la versión 1.0 | 48 de 48; la regresión de la 1.1 no encontró fallas en la aplicación |
-| Criterios de la versión 1.1 (CA-49 a CA-63) | 15 de 15 |
+| Criterios de la versión 1.1 (CA-49 a CA-64) | 16 de 16 |
 | Metas acordadas (CAP) | 6 de 6 |
 | Pruebas automáticas del backend, con PostgreSQL real | 132 de 132 |
 | Pruebas automáticas del frontend, con servidor simulado | 61 de 61 |
@@ -107,6 +107,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | TEC-08 / CA-61 | Los formularios de ingreso y solicitud usan el envío compartido y conservan mensajes, foco y bloqueo. | En Chrome, 20 casos iguales a los de la 1.1.0: campos vacíos, error por campo, sin conexión, triple envío, límite, sesión vencida y envío correcto | PASS |
 | TEC-08 / CA-62 | Un dato interno agregado a la consulta no sale por la API. | Se agregó uno a propósito y no salió; con el código anterior sí salía. 34 respuestas reales cumplen el contrato | PASS |
 | TEC-09 / CA-63 | Cada recorte de la bitácora de la 1.1 tiene marca y motivo, y el resto es igual a la exportación. | 34 recortes marcados. Un script comparó los 855 fragmentos restantes con la exportación: todos iguales y en orden | PASS |
+| TEC-10 / CA-64 | La prueba de "Cargando" no depende de la velocidad del equipo. | Con una demora agregada a propósito, la prueba anterior falla y la corregida pasa | PASS |
 
 ## Hallazgos de la verificación
 | Gravedad | Hallazgo | Estado |
@@ -119,6 +120,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | Media (1.1) | El control de secretos no veía una clave en una lista de YAML | Corregido |
 | Media (1.1) | Este informe estaba desactualizado y mezclaba cifras de dos momentos (24 y 33 equipos) | Corregido: el verificador de la 1.0 había creado equipos entre una medición y otra |
 | Baja (1.1) | La prueba de capas se podía evadir; un commit que solo borra archivos no se revisaba; sin dependencias, el control se saltaba en silencio | Corregidos |
+| Baja (1.1.1) | Una prueba del frontend falló en el pipeline de `main` en GitLab y pasó en el de la etiqueta, con el mismo commit: dependía de la velocidad del servidor | Corregido en la 1.1.2. La aplicación no fallaba |
 | Baja (1.1) | Dos copias del proyecto en un mismo equipo comparten la base de desarrollo | Aceptado: no correr `npm test` en las dos a la vez |
 
 ## Hallazgos de seguridad

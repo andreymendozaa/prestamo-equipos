@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API de préstamo de equipos
-  version: 1.1.1
+  version: 1.1.2
   description: |
     Contrato entre `backend/` y `frontend/`. Estado: aprobado el 29/12/2026.
 
