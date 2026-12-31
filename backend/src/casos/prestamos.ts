@@ -14,11 +14,11 @@ function comoPropio(p: datos.PrestamoGuardado, hoy: string) {
 }
 
 export function comoAdmin(p: datos.PrestamoGuardado, hoy: string) {
-  const { equipoConDanos, otroSinDevolver, ...prestamo } = p
+  const { id, estudiante, equipo, fechaInicio, fechaDevolucion, estado, motivoRechazo, devueltoEn, estadoEquipo, cruce, creadoEn } = p
   return {
-    ...prestamo,
-    vencido: estaVencido(p.estado, p.fechaDevolucion, hoy),
-    impedimento: calcularImpedimento(p, { conDanos: equipoConDanos, otroSinDevolver }, hoy),
+    id, estudiante, equipo, fechaInicio, fechaDevolucion, estado, motivoRechazo, devueltoEn, estadoEquipo, cruce, creadoEn,
+    vencido: estaVencido(estado, fechaDevolucion, hoy),
+    impedimento: calcularImpedimento(p, { conDanos: p.equipoConDanos, otroSinDevolver: p.otroSinDevolver }, hoy),
   }
 }
 
