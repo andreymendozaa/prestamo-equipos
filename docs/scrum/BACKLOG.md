@@ -206,7 +206,7 @@ Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero q
 | TEC-05 | Wiki con una página por regla | Completada |
 | TEC-06 | Capas del backend sin atajos | Completada |
 | TEC-07 | Documentos al día, verificación y versión | Completada |
-| TEC-08 | Quitar código repetido en los formularios (versión 1.1.1) | En validación |
+| TEC-08 | Quitar código repetido en los formularios (versión 1.1.1) | Completada |
 
 Evidencia de cada criterio en [VERIFICACION.md](../VERIFICACION.md#criterios-de-la-versión-11).
 
