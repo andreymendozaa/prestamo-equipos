@@ -38,9 +38,12 @@ describe('HU-002: catálogo', () => {
     expect(s.de('GET /equipos')[0]?.opciones.signal?.aborted).toBe(true)
   })
   it('CA-32 y CA-33: muestra cargando, luego el error, y reintenta', async () => {
+    // La respuesta se retiene: si llegara sola, "Cargando" podría irse antes de comprobarlo.
+    let soltar!: (r: [number, unknown]) => void
     let vez = 0
-    catalogo({ 'GET /equipos': () => (vez++ ? [200, equipos] : [500, error('ERROR_INTERNO', 'Algo falló de nuestro lado. Inténtalo de nuevo.')]) })
+    catalogo({ 'GET /equipos': () => (vez++ ? [200, equipos] : new Promise<[number, unknown]>((r) => { soltar = r })) })
     expect(await screen.findByText('Cargando equipos…')).toBeVisible()
+    soltar([500, error('ERROR_INTERNO', 'Algo falló de nuestro lado. Inténtalo de nuevo.')])
     expect(await screen.findByText('No se pudo cargar el catálogo.')).toBeVisible()
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByText('Cámara de prueba A')).toBeVisible()
