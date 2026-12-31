@@ -201,11 +201,12 @@ Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero q
 |---|---|---|
 | TEC-01 | Bitácora de las conversaciones con los agentes | Completada |
 | TEC-02 | Análisis estático en backend y frontend | Completada |
-| TEC-03 | Pipeline y controles que bloquean | En validación: falta verlo correr en los servidores (CA-52) |
+| TEC-03 | Pipeline y controles que bloquean | Completada |
 | TEC-04 | Reglas del agente y permisos mínimos | Completada |
 | TEC-05 | Wiki con una página por regla | Completada |
 | TEC-06 | Capas del backend sin atajos | Completada |
 | TEC-07 | Documentos al día, verificación y versión | Completada |
+| TEC-08 | Quitar código repetido en los formularios (versión 1.1.1) | Completada |
 
 Evidencia de cada criterio en [VERIFICACION.md](../VERIFICACION.md#criterios-de-la-versión-11).
 
@@ -234,6 +235,10 @@ Evidencia de cada criterio en [VERIFICACION.md](../VERIFICACION.md#criterios-de-
 ### TEC-07 — Cierre
 - CA-59: Dada una copia limpia, cuando se siguen solo las instrucciones del README, entonces la aplicación arranca, el flujo principal funciona y todas las pruebas pasan.
 - CA-60: Dada la rama `main`, cuando se consultan sus etiquetas, entonces la versión entregada tiene una etiqueta `vMAYOR.MENOR.PARCHE`.
+
+### TEC-08 — Código repetido
+- CA-61: Dados los formularios de ingreso y de solicitud, cuando se envían, entonces usan el mismo envío único que las demás pantallas (`useEnvio`) y conservan sus mensajes, el foco en el campo rechazado y el bloqueo del doble envío.
+- CA-62: Dada la respuesta de un préstamo para el encargado, cuando se agrega un dato interno a la consulta, entonces no sale por la API, porque la respuesta nombra cada campo.
 
 ## Preguntas abiertas
 | # | Pregunta | Por qué importa | Supuesto mientras se responde |

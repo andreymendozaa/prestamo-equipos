@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { aErrorApi } from '../../api/cliente.ts'
 import { solicitarPrestamo } from '../../api/servicios.ts'
 import type { EquipoCatalogo, Fecha, PrestamoPropio } from '../../api/tipos.ts'
 import { Boton } from '../../componentes/Boton.tsx'
@@ -9,6 +8,7 @@ import { Campo } from '../../componentes/Campo.tsx'
 import { Aviso, AvisoError, AvisoListo } from '../../componentes/Estados.tsx'
 import { useSesion } from '../../sesion/sesion.ts'
 import { DIAS_VENTANA, LETRAS_DIA, contarDias, delAl, diaCompleto, diasDesde, diferencia, incluye, lunesDe, numeroDia, rango, seCruzan, sumarDias } from '../../util/fechas.ts'
+import { useEnvio } from '../../util/useEnvio.ts'
 import { textoLimite, type Resumen } from './resumen.ts'
 import { validarFechas, type Errores } from './validarFechas.ts'
 
@@ -21,17 +21,15 @@ export function Solicitar({ equipo, resumen, alCambiar, alCerrar }: Props) {
   const [devolucion, setDevolucion] = useState('')
   const [ventana, setVentana] = useState(() => lunesDe(hoy))
   const [errores, setErrores] = useState<Errores>({})
-  const [general, setGeneral] = useState('')
-  const [enviando, setEnviando] = useState(false)
   const [enviada, setEnviada] = useState<PrestamoPropio | null>(null)
-  const enCurso = useRef(false)
+  const { enviando, error, enviar, limpiarError } = useEnvio()
   const refInicio = useRef<HTMLInputElement>(null)
   const refDevolucion = useRef<HTMLInputElement>(null)
 
   const cambiar = (nuevoInicio: Fecha, nuevaDevolucion: Fecha) => {
     setInicio(nuevoInicio)
     setDevolucion(nuevaDevolucion)
-    setGeneral('')
+    limpiarError()
     // Con el rango completo se avisa de inmediato; a medio elegir, solo se quita el error anterior.
     setErrores(nuevoInicio && nuevaDevolucion ? validarFechas(nuevoInicio, nuevaDevolucion, reglas) : {})
   }
@@ -48,29 +46,22 @@ export function Solicitar({ equipo, resumen, alCambiar, alCerrar }: Props) {
     else if (e.fechaDevolucion) refDevolucion.current?.focus()
   }
 
-  const enviar = async (evento: FormEvent) => {
+  const alEnviar = (evento: FormEvent) => {
     evento.preventDefault()
-    if (enCurso.current) return
-    setGeneral('')
+    if (enviando) return
+    limpiarError()
     const e = validarFechas(inicio, devolucion, reglas)
     marcar(e)
     if (e.fechaInicio || e.fechaDevolucion) return
 
-    enCurso.current = true
-    setEnviando(true)
-    try {
-      setEnviada(await solicitarPrestamo({ equipoId: equipo.id, fechaInicio: inicio, fechaDevolucion: devolucion }))
-      alCambiar()
-    } catch (x) {
-      const error = aErrorApi(x)
-      const deCampo = { fechaInicio: error.campo('fechaInicio'), fechaDevolucion: error.campo('fechaDevolucion') }
-      marcar(deCampo)
-      if (!deCampo.fechaInicio && !deCampo.fechaDevolucion) setGeneral(error.codigo === 'SIN_CONEXION' ? `${error.message} No perdiste lo que escribiste.` : error.message)
-      if (error.codigo === 'LIMITE_PRESTAMOS' || error.codigo === 'PRESTAMO_VENCIDO') alCambiar()
-    } finally {
-      enCurso.current = false
-      setEnviando(false)
-    }
+    void enviar(
+      () => solicitarPrestamo({ equipoId: equipo.id, fechaInicio: inicio, fechaDevolucion: devolucion }),
+      (prestamo) => { setEnviada(prestamo); alCambiar() },
+      (x) => {
+        marcar({ fechaInicio: x.campo('fechaInicio'), fechaDevolucion: x.campo('fechaDevolucion') })
+        if (x.codigo === 'LIMITE_PRESTAMOS' || x.codigo === 'PRESTAMO_VENCIDO') alCambiar()
+      },
+    )
   }
 
   if (enviada) {
@@ -84,6 +75,8 @@ export function Solicitar({ equipo, resumen, alCambiar, alCerrar }: Props) {
     )
   }
 
+  const general = error && !error.campo('fechaInicio') && !error.campo('fechaDevolucion')
+    ? `${error.message}${error.codigo === 'SIN_CONEXION' ? ' No perdiste lo que escribiste.' : ''}` : ''
   const rangoElegido = inicio && devolucion && devolucion >= inicio ? { desde: inicio, hasta: devolucion } : null
   const ocupadas = rangoElegido ? equipo.fechasOcupadas.filter((r) => seCruzan(r, rangoElegido)) : []
   const valido = rangoElegido && !errores.fechaInicio && !errores.fechaDevolucion
@@ -118,7 +111,7 @@ export function Solicitar({ equipo, resumen, alCambiar, alCerrar }: Props) {
         </div>
       </div>
 
-      <form className="form" onSubmit={enviar} noValidate>
+      <form className="form" onSubmit={alEnviar} noValidate>
         <h3>Tu solicitud</h3>
         {resumen && resumen.vencidos.length > 0
           ? <Aviso tono="vencido">Tienes un préstamo vencido. Devuélvelo para poder solicitar otro equipo.</Aviso>
