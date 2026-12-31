@@ -208,6 +208,7 @@ Una revisión interna del 30/12/2026 confirmó que las funciones cumplen, pero q
 | TEC-07 | Documentos al día, verificación y versión | Completada |
 | TEC-08 | Quitar código repetido en los formularios (versión 1.1.1) | Completada |
 | TEC-09 | Bitácora de la versión 1.1 (versión 1.1.1) | Completada |
+| TEC-10 | Corregir una prueba inestable (versión 1.1.2) | Completada |
 
 Evidencia de cada criterio en [VERIFICACION.md](../VERIFICACION.md#criterios-de-la-versión-11).
 
@@ -243,6 +244,9 @@ Evidencia de cada criterio en [VERIFICACION.md](../VERIFICACION.md#criterios-de-
 
 ### TEC-09 — Bitácora de la versión 1.1
 - CA-63: Dada la bitácora de la versión 1.1, cuando se lee, entonces cada recorte tiene una marca visible con su motivo y el resto del texto es igual al de la sesión.
+
+### TEC-10 — Prueba inestable
+- CA-64: Dada la prueba de CA-32 y CA-33, cuando el equipo va lento, entonces no falla, porque la respuesta simulada espera a que se compruebe "Cargando".
 
 ## Preguntas abiertas
 | # | Pregunta | Por qué importa | Supuesto mientras se responde |
