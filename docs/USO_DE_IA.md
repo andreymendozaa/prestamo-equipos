@@ -9,7 +9,7 @@ Registro para que quien revise sepa qué hizo la IA y qué decidió una persona.
 
 ## Conversaciones
 - **Versión 1.0 (29/12/2026):** la conversación completa con los agentes, una por tarea, está en [la bitácora](bitacora/README.md). La exporta un script desde la sesión real; no se escribe ni se resume a mano.
-- **Versión 1.1 (30/12/2026):** no se publica. Esa sesión mezcla temas ajenos al proyecto. Su rastro son las tareas TEC del [backlog](scrum/BACKLOG.md), una rama por tarea y el resultado en [VERIFICACION.md](VERIFICACION.md).
+- **Versión 1.1 (30 y 31/12/2026):** también está en [la bitácora](bitacora/README.md), con 34 recortes marcados. Se quitó lo referido a una revisión interna, cuya conversación no se publica, y tres datos personales. Llega hasta el 31/12/2026 a las 07:11; el resto del rastro son las tareas TEC del [backlog](scrum/BACKLOG.md) y [VERIFICACION.md](VERIFICACION.md).
 
 ## Agentes y encargos
 Los papeles salen del plugin [agente-dev](https://github.com/andreymendozaa/agente-dev), donde está la definición de cada uno. Quien construye no aprueba: persistencia, seguridad y verificador solo revisan y no pueden editar archivos.
@@ -40,6 +40,7 @@ Los papeles salen del plugin [agente-dev](https://github.com/andreymendozaa/agen
 | 2026-12-29 | Mantenerlos públicos: el documento es inventado, para practicar | La IA recomendó ponerlos en privado |
 | 2026-12-30 | Completar controles y trazabilidad en la versión 1.1 | Revisión interna de la versión 1.0 |
 | 2026-12-30 | Tapar en la bitácora el nombre del contacto y rehacer los commits locales, aún sin publicar | La revisión de seguridad de la IA lo encontró; la regla de no reescribir historial exigía que lo decidiera una persona |
+| 2026-12-31 | Publicar la bitácora de la versión 1.1 con recortes marcados | La IA la había dejado fuera y preparó un borrador para decidir |
 
 ## Qué generó la IA y cómo se comprobó
 Todo el código, las pruebas y la documentación los escribió Claude Code con el plugin agente-dev. Ningún agente aprobó su propio trabajo.

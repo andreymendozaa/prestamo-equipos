@@ -4,6 +4,8 @@ Conversaciones con las que se construyo el proyecto, una por tarea. Las genera u
 
 **No incluye:** el razonamiento interno, los comandos y sus resultados, la memoria de la herramienta ni sus avisos. Las credenciales, los datos personales y las direcciones internas salen como marcadores.
 
+**Versión 1.1:** las tres conversaciones del 30/12/2026 se recortaron después de exportarlas. Cada recorte tiene su marca y su motivo: `revisión interna` o `dato personal`. Falta completa la conversación de esa revisión.
+
 | Archivo | Quien | Tarea | Horario |
 |---|---|---|---|
 | [20261229-1502-orquestador-conversacion-principal](20261229-1502-orquestador-conversacion-principal.md) | orquestador | Conversacion principal | 2026-12-29 15:02 a 2026-12-29 16:35 |
@@ -17,3 +19,6 @@ Conversaciones con las que se construyo el proyecto, una por tarea. Las genera u
 | [20261229-1551-disenador-ui-pulido-visual-contra-la-propuesta-aprobada](20261229-1551-disenador-ui-pulido-visual-contra-la-propuesta-aprobada.md) | disenador-ui | Pulido visual contra la propuesta aprobada | 2026-12-29 15:51 a 2026-12-29 15:59 |
 | [20261229-1551-seguridad-revision-de-seguridad-de-la-aplicacion](20261229-1551-seguridad-revision-de-seguridad-de-la-aplicacion.md) | seguridad | Revisión de seguridad de la aplicación | 2026-12-29 15:51 a 2026-12-29 15:54 |
 | [20261229-1601-verificador-verificacion-independiente-de-los-48-ca](20261229-1601-verificador-verificacion-independiente-de-los-48-ca.md) | verificador | Verificación independiente de los 48 CA | 2026-12-29 16:01 a 2026-12-29 16:11 |
+| [20261230-1507-orquestador-conversacion-principal](20261230-1507-orquestador-conversacion-principal.md) | orquestador | Conversacion principal de la version 1.1 | 2026-12-30 15:07 a 2026-12-31 07:11 |
+| [20261230-1537-seguridad-revision-de-seguridad-de-la-version-1-1](20261230-1537-seguridad-revision-de-seguridad-de-la-version-1-1.md) | seguridad | Revisión de seguridad de la versión 1.1 | 2026-12-30 15:37 a 2026-12-30 15:43 |
+| [20261230-1537-verificador-verificar-version-1-1-en-copia-limpia](20261230-1537-verificador-verificar-version-1-1-en-copia-limpia.md) | verificador | Verificar versión 1.1 en copia limpia | 2026-12-30 15:37 a 2026-12-30 16:32 |

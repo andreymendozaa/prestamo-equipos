@@ -10,7 +10,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | Prueba | Resultado |
 |---|---|
 | Criterios de aceptación de la versión 1.0 | 48 de 48; la regresión de la 1.1 no encontró fallas en la aplicación |
-| Criterios de la versión 1.1 (CA-49 a CA-62) | 14 de 14 |
+| Criterios de la versión 1.1 (CA-49 a CA-63) | 15 de 15 |
 | Metas acordadas (CAP) | 6 de 6 |
 | Pruebas automáticas del backend, con PostgreSQL real | 132 de 132 |
 | Pruebas automáticas del frontend, con servidor simulado | 61 de 61 |
@@ -92,7 +92,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 ### Criterios de la versión 1.1
 | Tarea / CA | Resultado esperado | Resultado obtenido | Estado |
 |---|---|---|---|
-| TEC-01 / CA-49 | El índice enlaza una conversación por tarea con pedidos, encargos y entregas. | 11 conversaciones enlazadas | PASS |
+| TEC-01 / CA-49 | El índice enlaza una conversación por tarea con pedidos, encargos y entregas. | 14 conversaciones enlazadas: 11 de la 1.0 y 3 de la 1.1 | PASS |
 | TEC-01 / CA-50 | Sin claves, correos reales ni direcciones internas. | Ninguna. Una segunda lectura halló el nombre del contacto en un encargo; se tapó antes de publicar | PASS |
 | TEC-02 / CA-51 | `npm run lint` sin errores ni avisos; un aviso lo hace fallar. | 0 avisos en ambos lados. Una variable sin uso lo hace fallar | PASS |
 | TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | `main` en verde en [GitLab](https://gitlab.com/andreymendoza17/prestamo-equipos/-/pipelines/3266083056) y en [GitHub](https://github.com/andreymendozaa/prestamo-equipos/actions/runs/52845628375), con 132 + 60 pruebas; GitHub además levanta la aplicación. El 31/12/2026 la persona a cargo validó además `.gitlab-ci.yml` en el editor de pipelines de GitLab, con la simulación de una publicación en la rama principal, y terminó sin errores. En GitLab, las corridas anteriores a verificar la identidad de la cuenta figuran como fallidas y sin pasos | PASS |
@@ -106,6 +106,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | TEC-07 / CA-60 | La versión tiene etiqueta en `main`. | `v1.1.0` en `main`. La primera entrega queda como `v1.0.0` | PASS |
 | TEC-08 / CA-61 | Los formularios de ingreso y solicitud usan el envío compartido y conservan mensajes, foco y bloqueo. | En Chrome, 20 casos iguales a los de la 1.1.0: campos vacíos, error por campo, sin conexión, triple envío, límite, sesión vencida y envío correcto | PASS |
 | TEC-08 / CA-62 | Un dato interno agregado a la consulta no sale por la API. | Se agregó uno a propósito y no salió; con el código anterior sí salía. 34 respuestas reales cumplen el contrato | PASS |
+| TEC-09 / CA-63 | Cada recorte de la bitácora de la 1.1 tiene marca y motivo, y el resto es igual a la exportación. | 34 recortes marcados. Un script comparó los 855 fragmentos restantes con la exportación: todos iguales y en orden | PASS |
 
 ## Hallazgos de la verificación
 | Gravedad | Hallazgo | Estado |
