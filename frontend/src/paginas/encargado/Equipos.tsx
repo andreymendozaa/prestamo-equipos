@@ -1,5 +1,4 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { aErrorApi } from '../../api/cliente.ts'
 import { crearEquipo, desactivarEquipo, editarEquipo, habilitarEquipo, listarCategorias, listarEquiposAdmin } from '../../api/servicios.ts'
 import type { EquipoAdmin } from '../../api/tipos.ts'
 import { Boton } from '../../componentes/Boton.tsx'
@@ -125,16 +124,13 @@ function Formulario({ equipo, alCerrar, alGuardar, alActualizar }: PropsDialogo 
     setErrores(e)
     if (enfocar(e)) return
     void enviar(
-      async () => {
-        try { return await (equipo ? editarEquipo(equipo.id, datos) : crearEquipo(datos)) } catch (x) {
-          const f = aErrorApi(x)
-          const delServidor: Errores = { codigo: f.campo('codigo'), nombre: f.campo('nombre'), categoriaId: f.campo('categoriaId') }
-          setErrores(delServidor)
-          enfocar(delServidor)
-          throw f
-        }
-      },
+      () => (equipo ? editarEquipo(equipo.id, datos) : crearEquipo(datos)),
       (r) => alGuardar(equipo ? 'Cambios guardados.' : 'Equipo creado.', `${r.nombre}, ${r.codigo}.`),
+      (x) => {
+        const delServidor: Errores = { codigo: x.campo('codigo'), nombre: x.campo('nombre'), categoriaId: x.campo('categoriaId') }
+        setErrores(delServidor)
+        enfocar(delServidor)
+      },
     )
   }
   const quitar = (c: keyof Errores) => { limpiarError(); setErrores((e) => ({ ...e, [c]: undefined })) }

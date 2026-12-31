@@ -10,10 +10,10 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | Prueba | Resultado |
 |---|---|
 | Criterios de aceptación de la versión 1.0 | 48 de 48; la regresión de la 1.1 no encontró fallas en la aplicación |
-| Criterios de la versión 1.1 (CA-49 a CA-60) | 11 de 12; CA-52 pendiente |
+| Criterios de la versión 1.1 (CA-49 a CA-63) | 15 de 15 |
 | Metas acordadas (CAP) | 6 de 6 |
 | Pruebas automáticas del backend, con PostgreSQL real | 132 de 132 |
-| Pruebas automáticas del frontend, con servidor simulado | 60 de 60 |
+| Pruebas automáticas del frontend, con servidor simulado | 61 de 61 |
 | Seguridad | 1.0: 1 hallazgo bajo, corregido. 1.1: ninguno alto; 3 medios corregidos y 5 bajos, 4 corregidos y 1 en parte |
 
 ## Iteraciones
@@ -29,6 +29,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | 3 | Copia limpia completa: CA-49 a CA-60, regresión y seguridad | **FAIL** en CA-43, CA-53, CA-56 y CA-59. CA-52 y CA-60 pendientes hasta publicar |
 | 4 | Repetición de lo que falló y de lo que había quedado a medias | **FAIL** solo en CA-53: el historial no veía un archivo de entorno ni una clave de YAML borrados después |
 | 5 | CA-53 | PASS, con 14 casos de secretos agregados y borrados después, incluso dentro de ramas integradas |
+| 6 | Versión 1.1.1: 20 casos de los formularios de ingreso y solicitud en Chrome, iguales a los de la 1.1.0 | PASS. Señaló dos fallas que las pruebas no detectaban y una repetición en `Equipos.tsx`. Las tres se corrigieron después de esta revisión: las comprobaron las pruebas automáticas, no el revisor |
 
 ## Matriz final
 | HU / CA | Resultado esperado | Resultado obtenido | Estado |
@@ -68,7 +69,7 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | HU-009 / CA-33 | Muestra un error entendible con opción de reintentar y conserva lo escrito en el formulario. | Sin red, 500 y 502 con HTML (simulados): mensaje claro, fechas y motivo conservados. Reintentar funciona | PASS |
 | HU-009 / CA-34 | Ve "sin permiso" con un enlace a su inicio; con la sesión vencida, vuelve al inicio de sesión. | "Esta página es de otro perfil" con enlace a su inicio, en ambos perfiles. Sin cookie vuelve a `/ingreso` con "Tu sesión terminó" | PASS |
 | HU-009 / CA-35 | Cada campo tiene etiqueta visible y el foco se ve. | Todos los campos revisados tienen etiqueta visible. Contorno de foco de 3 px con Tab | PASS |
-| HU-010 / CA-36 | Terminan sin fallos y sin pruebas omitidas. | `docker compose run --rm --build pruebas` en la copia limpia y `npm test` en ambos lados: 132/132 y 60/60, ninguna omitida. Tipos sin errores | PASS |
+| HU-010 / CA-36 | Terminan sin fallos y sin pruebas omitidas. | `docker compose run --rm --build pruebas` en la copia limpia y `npm test` en ambos lados: 132/132 y 60/60, ninguna omitida; desde la 1.1.1 son 61 en el frontend. Tipos sin errores | PASS |
 | HU-010 / CA-37 | Cada regla tiene al menos un caso permitido, uno rechazado y el valor límite, identificados con el ID de la regla. | RN-01 a RN-04 en nombres de prueba, con caso permitido, rechazado y límite. Las de API usan PostgreSQL real | PASS |
 | HU-011 / CA-38 | Quedan funcionando backend, frontend y base de datos local con datos de ejemplo. | Orquestador: `docker compose up` desde un clon con volúmenes nuevos, en servicio en 16 s (imágenes base ya descargadas). En la 1.1 lo repitió el verificador: 55 s construyendo la imagen y 10 s con ella ya construida | PASS |
 | HU-011 / CA-39 | Encuentra requisitos previos, el comando, la dirección de la aplicación y cómo correr las pruebas. | README con requisitos, comando, dirección y pruebas. Ejecutados el comando de la clave y los de pruebas y carga | PASS |
@@ -91,10 +92,10 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 ### Criterios de la versión 1.1
 | Tarea / CA | Resultado esperado | Resultado obtenido | Estado |
 |---|---|---|---|
-| TEC-01 / CA-49 | El índice enlaza una conversación por tarea con pedidos, encargos y entregas. | 11 conversaciones enlazadas | PASS |
+| TEC-01 / CA-49 | El índice enlaza una conversación por tarea con pedidos, encargos y entregas. | 14 conversaciones enlazadas: 11 de la 1.0 y 3 de la 1.1 | PASS |
 | TEC-01 / CA-50 | Sin claves, correos reales ni direcciones internas. | Ninguna. Una segunda lectura halló el nombre del contacto en un encargo; se tapó antes de publicar | PASS |
 | TEC-02 / CA-51 | `npm run lint` sin errores ni avisos; un aviso lo hace fallar. | 0 avisos en ambos lados. Una variable sin uso lo hace fallar | PASS |
-| TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | Los pasos de backend y frontend pasan en contenedores con las mismas imágenes. GitLab aceptó el archivo, pero no ejecuta nada hasta que se verifique la identidad de la cuenta. GitHub lo tiene en cola por un incidente de su servicio | PENDIENTE |
+| TEC-03 / CA-52 | El pipeline revisa, analiza, compila y prueba ambos lados. | `main` en verde en [GitLab](https://gitlab.com/andreymendoza17/prestamo-equipos/-/pipelines/3266083056) y en [GitHub](https://github.com/andreymendozaa/prestamo-equipos/actions/runs/52845628375), con 132 + 60 pruebas; GitHub además levanta la aplicación. El 31/12/2026 la persona a cargo validó además `.gitlab-ci.yml` en el editor de pipelines de GitLab, con la simulación de una publicación en la rama principal, y terminó sin errores. En GitLab, las corridas anteriores a verificar la identidad de la cuenta figuran como fallidas y sin pasos | PASS |
 | TEC-03 / CA-53 | Un secreto, un enlace roto, una regla sin página o una prueba en rojo detienen el control. | Cada uno detuvo su control. También un secreto que se agrega y se borra en otro commit | PASS |
 | TEC-03 / CA-54 | Siguiendo el README queda activo el control previo al commit. | Quedaron bloqueados un `git commit` con un enlace roto, uno que solo borraba la página de una regla y uno sin dependencias instaladas | PASS |
 | TEC-04 / CA-55 | `AGENTS.md` tiene reglas propias, comandos probados y enlace a la wiki. | 8 reglas, 10 filas de comandos y enlaces | PASS |
@@ -103,6 +104,9 @@ PASS solo con evidencia. Lo que no se pudo comprobar aparece como tal, nunca com
 | TEC-06 / CA-58 | `http` no usa `datos` y solo `datos` conoce `pg`; una prueba lo comprueba. | Se cumple. La prueba detecta también importaciones dinámicas y archivos fuera de las capas | PASS |
 | TEC-07 / CA-59 | Siguiendo solo el README, arranca, funciona el flujo principal y pasan las pruebas. | Con una imagen 1.0.0 ya en el equipo, `docker compose up` arrancó la 1.1.0. 81 comprobaciones por API, flujo principal en Chrome y 132 + 60 pruebas | PASS |
 | TEC-07 / CA-60 | La versión tiene etiqueta en `main`. | `v1.1.0` en `main`. La primera entrega queda como `v1.0.0` | PASS |
+| TEC-08 / CA-61 | Los formularios de ingreso y solicitud usan el envío compartido y conservan mensajes, foco y bloqueo. | En Chrome, 20 casos iguales a los de la 1.1.0: campos vacíos, error por campo, sin conexión, triple envío, límite, sesión vencida y envío correcto | PASS |
+| TEC-08 / CA-62 | Un dato interno agregado a la consulta no sale por la API. | Se agregó uno a propósito y no salió; con el código anterior sí salía. 34 respuestas reales cumplen el contrato | PASS |
+| TEC-09 / CA-63 | Cada recorte de la bitácora de la 1.1 tiene marca y motivo, y el resto es igual a la exportación. | 34 recortes marcados. Un script comparó los 855 fragmentos restantes con la exportación: todos iguales y en orden | PASS |
 
 ## Hallazgos de la verificación
 | Gravedad | Hallazgo | Estado |

@@ -12,3 +12,4 @@ Solo se agrega al final.
 - 2026-12-30 · LEARN · Página de lecciones; las capas del backend quedan protegidas por una prueba.
 - 2026-12-30 · LINT · Cerrado el riesgo de la clave del documento: es inventado. Corregido el plan, que decía que los requisitos no se versionaban.
 - 2026-12-30 · LINT · Tres imprecisiones corregidas en disponibilidad y RN-05, halladas por el verificador. Dos lecciones nuevas.
+- 2026-12-31 · LINT · CA-52 cerrado: los pipelines de GitLab y GitHub pasaron sobre `main`. Quitado el envío repetido en dos formularios.

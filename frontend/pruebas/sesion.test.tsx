@@ -26,6 +26,13 @@ describe('HU-001: sesión y perfiles', () => {
     expect(screen.getByLabelText('Correo')).toHaveValue('estudiante1@example.com')
     expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeEnabled()
   })
+  it('CA-61: el error por campo del servidor queda junto al campo y lo enfoca', async () => {
+    abrir('/ingreso', null, { 'POST /sesion': [400, error('VALIDACION', 'Revisa los datos marcados.', [{ campo: 'correo', mensaje: 'Escribe un correo válido.' }])] })
+    await llenar()
+    await waitFor(() => expect(screen.getByLabelText('Correo')).toHaveAccessibleDescription('Escribe un correo válido.'))
+    expect(screen.getByLabelText('Correo')).toHaveFocus()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
   it('CA-35: los campos vacíos se marcan junto al campo y no se envía nada', async () => {
     const s = abrir('/ingreso', null)
     await userEvent.click(await screen.findByRole('button', { name: 'Iniciar sesión' }))

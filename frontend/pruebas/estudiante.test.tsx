@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { devuelto, equipos, error, propio, rechazado, vencido } from './ejemplos.ts'
@@ -69,8 +69,8 @@ describe('HU-003: solicitar', () => {
     expect(screen.getByLabelText('Devolución')).toHaveValue('2027-01-18')
     expect(screen.getByText('Son 4 días. Devuélvelo a más tardar el lunes 18 de enero.')).toBeVisible()
     const boton = screen.getByRole('button', { name: 'Enviar solicitud' })
-    fireEvent.submit(boton.closest('form')!)
-    fireEvent.submit(boton.closest('form')!)
+    // Dentro del mismo act, el segundo envío llega antes de que la pantalla se redibuje.
+    act(() => { fireEvent.submit(boton.closest('form')!); fireEvent.submit(boton.closest('form')!) })
     expect(await screen.findByRole('button', { name: 'Enviando…' })).toBeDisabled()
     soltar([201, propio()])
     expect(await screen.findByText('Solicitud enviada.')).toBeVisible()
